@@ -75,7 +75,7 @@
 
                     <div
                         id="header-user-dropdown"
-                        class="absolute right-0 mt-2 hidden w-56 origin-top-right rounded-2xl border border-stone-200 bg-white p-1.5 shadow-lg ring-1 ring-black/5"
+                        class="absolute right-0 mt-2 hidden w-56 max-w-[calc(100vw-2rem)] origin-top-right rounded-2xl border border-stone-200 bg-white p-1.5 shadow-lg ring-1 ring-black/5"
                         role="menu"
                     >
                         <div class="border-b border-stone-100 px-3 py-2">

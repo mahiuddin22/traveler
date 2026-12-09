@@ -20,7 +20,9 @@ class BookingController extends Controller
             ->with(['package.destination', 'user:id,name,username,email'])
             ->latest();
 
-        if ($request->filled('user_id')) {
+        if ($request->user() && ! $request->user()->isAdmin()) {
+            $query->where('user_id', $request->user()->id);
+        } elseif ($request->filled('user_id')) {
             $query->where('user_id', $request->integer('user_id'));
         }
 
