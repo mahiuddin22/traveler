@@ -1,0 +1,180 @@
+@extends('layouts.app', ['title' => 'Login — Traveler'])
+
+@section('content')
+    <section class="mx-auto max-w-md px-4 py-10 sm:px-6 sm:py-16">
+        <div class="rounded-3xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+            <div class="text-center">
+                <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-600 text-base font-bold text-white shadow-xs">
+                    T
+                </span>
+                <h1 class="mt-4 text-2xl font-bold tracking-tight text-slate-900">Welcome back</h1>
+                <p id="auth-subtitle" class="mt-1 text-xs text-slate-500">Sign in to continue your booking or manage trips.</p>
+            </div>
+
+            <div class="mt-6 grid grid-cols-2 rounded-2xl bg-stone-100 p-1 text-xs font-semibold">
+                <button id="tab-login" type="button" onclick="switchAuthTab('login')" class="rounded-xl bg-white py-2 text-slate-900 shadow-xs transition">
+                    Sign In
+                </button>
+                <button id="tab-register" type="button" onclick="switchAuthTab('register')" class="rounded-xl py-2 text-slate-500 transition hover:text-slate-900">
+                    Create Account
+                </button>
+            </div>
+
+            <p id="auth-alert" class="mt-4 hidden rounded-2xl px-3.5 py-2.5 text-xs"></p>
+
+            {{-- Login Form --}}
+            <form id="login-form" class="mt-5 space-y-4">
+                <div>
+                    <label for="login-identifier" class="block text-xs font-medium text-slate-700">Email (or Admin Username)</label>
+                    <input
+                        id="login-identifier"
+                        type="text"
+                        required
+                        autocomplete="username"
+                        placeholder="arafat@traveler.test"
+                        class="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                    >
+                </div>
+
+                <div>
+                    <label for="login-password" class="block text-xs font-medium text-slate-700">Password</label>
+                    <input
+                        id="login-password"
+                        type="password"
+                        required
+                        autocomplete="current-password"
+                        placeholder="••••••••"
+                        class="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                    >
+                </div>
+
+                <button type="submit" class="w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700">
+                    Sign In
+                </button>
+            </form>
+
+            {{-- Register Form --}}
+            <form id="register-form" class="mt-5 hidden space-y-4">
+                <div>
+                    <label for="reg-name" class="block text-xs font-medium text-slate-700">Full Name</label>
+                    <input id="reg-name" type="text" required placeholder="Arafat Rahman" class="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                </div>
+
+                <div>
+                    <label for="reg-email" class="block text-xs font-medium text-slate-700">Email</label>
+                    <input id="reg-email" type="email" required placeholder="you@example.com" class="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                </div>
+
+                <div>
+                    <label for="reg-phone" class="block text-xs font-medium text-slate-700">Phone (Optional)</label>
+                    <input id="reg-phone" type="text" placeholder="+88017..." class="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                </div>
+
+                <div>
+                    <label for="reg-password" class="block text-xs font-medium text-slate-700">Password</label>
+                    <input id="reg-password" type="password" required minlength="6" placeholder="At least 6 characters" class="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                </div>
+
+                <button type="submit" class="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700">
+                    Create Account
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <script>
+        function getSafeRedirectTarget() {
+            const params = new URLSearchParams(window.location.search);
+            const target = params.get('redirect');
+            if (target && target.startsWith('/') && !target.startsWith('//')) {
+                return target;
+            }
+            return '/';
+        }
+
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const tabLogin = document.getElementById('tab-login');
+            const tabRegister = document.getElementById('tab-register');
+            const alertEl = document.getElementById('auth-alert');
+
+            alertEl.classList.add('hidden');
+
+            if (tab === 'register') {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+                tabRegister.classList.add('bg-white', 'text-slate-900', 'shadow-xs');
+                tabRegister.classList.remove('text-slate-500');
+                tabLogin.classList.remove('bg-white', 'text-slate-900', 'shadow-xs');
+                tabLogin.classList.add('text-slate-500');
+            } else {
+                registerForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+                tabLogin.classList.add('bg-white', 'text-slate-900', 'shadow-xs');
+                tabLogin.classList.remove('text-slate-500');
+                tabRegister.classList.remove('bg-white', 'text-slate-900', 'shadow-xs');
+                tabRegister.classList.add('text-slate-500');
+            }
+        }
+
+        function showAuthAlert(message, isError = true) {
+            const el = document.getElementById('auth-alert');
+            el.textContent = message;
+            el.className = 'mt-4 rounded-2xl px-3.5 py-2.5 text-xs ' + (isError ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('redirect')) {
+                document.getElementById('auth-subtitle').textContent = 'Please sign in to complete your package checkout.';
+            }
+
+            if (window.TravelerAuth.isLoggedIn()) {
+                window.location.href = getSafeRedirectTarget();
+            }
+        });
+
+        document.getElementById('login-form')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify({
+                    identifier: document.getElementById('login-identifier').value.trim(),
+                    password: document.getElementById('login-password').value
+                })
+            });
+            const json = await res.json();
+            if (!json.success) {
+                showAuthAlert(json.message || 'Sign in failed.');
+                return;
+            }
+            window.TravelerAuth.setSession(json.data.token, json.data.user);
+            showAuthAlert('Signed in! Redirecting...', false);
+            window.location.href = getSafeRedirectTarget();
+        });
+
+        document.getElementById('register-form')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const res = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify({
+                    name: document.getElementById('reg-name').value.trim(),
+                    email: document.getElementById('reg-email').value.trim(),
+                    phone: document.getElementById('reg-phone').value.trim() || null,
+                    password: document.getElementById('reg-password').value
+                })
+            });
+            const json = await res.json();
+            if (!json.success) {
+                showAuthAlert(json.message || 'Registration failed.');
+                return;
+            }
+            window.TravelerAuth.setSession(json.data.token, json.data.user);
+            showAuthAlert('Account created! Redirecting...', false);
+            window.location.href = getSafeRedirectTarget();
+        });
+    </script>
+@endsection

@@ -1,0 +1,212 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Destination;
+use App\Models\Package;
+use App\Models\Promo;
+use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Tests\TestCase;
+
+class AuthAndPromoApiTest extends TestCase
+{
+    use DatabaseTransactions;
+
+    public function test_user_can_register_and_fetch_and_update_me(): void
+    {
+        $registerResponse = $this->postJson('/api/auth/register', [
+            'name' => 'Sadia Islam',
+            'email' => 'sadia.test@traveler.test',
+            'password' => 'secret123',
+            'phone' => '+8801711000099',
+        ]);
+
+        $registerResponse
+            ->assertStatus(201)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.user.email', 'sadia.test@traveler.test')
+            ->assertJsonPath('data.user.phone', '+8801711000099')
+            ->assertJsonStructure(['success', 'message', 'data' => ['user', 'token', 'token_type']]);
+
+        $token = $registerResponse->json('data.token');
+
+        $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->getJson('/api/auth/me')
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.user.name', 'Sadia Islam');
+
+        $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->patchJson('/api/auth/me', [
+                'name' => 'Sadia Rahman',
+                'phone' => '+8801811000088',
+                'avatar_url' => 'https://example.com/avatar.png',
+            ])
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.user.name', 'Sadia Rahman')
+            ->assertJsonPath('data.user.phone', '+8801811000088')
+            ->assertJsonPath('data.user.avatar_url', 'https://example.com/avatar.png');
+    }
+
+    public function test_login_supports_username_for_admin_only_and_email_for_user(): void
+    {
+        $admin = User::create([
+            'name' => 'Admin Two',
+            'username' => 'admin_two',
+            'email' => 'admin2@traveler.test',
+            'password_hash' => 'adminpass123',
+            'role' => User::ROLE_ADMIN,
+        ]);
+
+        $user = User::create([
+            'name' => 'Regular User',
+            'username' => 'regular_u',
+            'email' => 'regular@traveler.test',
+            'password_hash' => 'userpass123',
+            'role' => User::ROLE_USER,
+        ]);
+
+        // Admin can login with username
+        $this->postJson('/api/auth/login', [
+            'identifier' => $admin->username,
+            'password' => 'adminpass123',
+        ])->assertOk()->assertJsonPath('success', true);
+
+        // Regular user cannot login with username
+        $this->postJson('/api/auth/login', [
+            'identifier' => $user->username,
+            'password' => 'userpass123',
+        ])->assertStatus(403)->assertJsonPath('success', false);
+
+        // Regular user can login with email
+        $this->postJson('/api/auth/login', [
+            'identifier' => $user->email,
+            'password' => 'userpass123',
+        ])->assertOk()->assertJsonPath('success', true);
+    }
+
+    public function test_google_auth_creates_or_links_user(): void
+    {
+        $response = $this->postJson('/api/auth/google', [
+            'google_id' => 'google-uid-9991',
+            'email' => 'google.traveler@traveler.test',
+            'name' => 'Google Traveler',
+            'avatar_url' => 'https://example.com/g-avatar.jpg',
+        ]);
+
+        $response
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.user.google_id', 'google-uid-9991')
+            ->assertJsonPath('data.user.email', 'google.traveler@traveler.test');
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'google.traveler@traveler.test',
+            'google_id' => 'google-uid-9991',
+            'password_hash' => null,
+        ]);
+    }
+
+    public function test_admin_can_crud_promos_and_validate_for_target_user(): void
+    {
+        $admin = User::create([
+            'name' => 'Promo Admin',
+            'username' => 'promo_admin',
+            'email' => 'promoadmin@traveler.test',
+            'password_hash' => 'adminpass123',
+            'role' => User::ROLE_ADMIN,
+        ]);
+
+        $targetUser = User::create([
+            'name' => 'VIP User',
+            'username' => 'vip_user',
+            'email' => 'vip@traveler.test',
+            'password_hash' => 'userpass123',
+            'role' => User::ROLE_USER,
+        ]);
+
+        $destination = Destination::create([
+            'name' => 'Test Beach',
+            'slug' => 'test-beach-' . uniqid(),
+            'country' => 'Bangladesh',
+        ]);
+
+        $package = Package::create([
+            'destination_id' => $destination->id,
+            'title' => 'VIP Beach Trip',
+            'slug' => 'vip-beach-trip-' . uniqid(),
+            'duration_days' => 2,
+            'price_per_person' => 5000,
+            'max_travelers' => 10,
+            'is_active' => true,
+        ]);
+
+        $adminToken = $this->postJson('/api/auth/login', [
+            'identifier' => $admin->username,
+            'password' => 'adminpass123',
+        ])->json('data.token');
+
+        $userToken = $this->postJson('/api/auth/login', [
+            'identifier' => $targetUser->email,
+            'password' => 'userpass123',
+        ])->json('data.token');
+
+        // Non-admin blocked from admin promos
+        $this->withHeader('Authorization', 'Bearer ' . $userToken)
+            ->getJson('/api/admin/promos')
+            ->assertStatus(403)
+            ->assertJsonPath('success', false);
+
+        // Admin creates user-targeted promo
+        $createRes = $this->withHeader('Authorization', 'Bearer ' . $adminToken)
+            ->postJson('/api/admin/promos', [
+                'code' => 'vip500',
+                'discount_type' => Promo::TYPE_FIXED_BDT,
+                'discount_value' => 500,
+                'target_user_id' => $targetUser->id,
+                'package_id' => $package->id,
+                'is_active' => true,
+            ]);
+
+        $createRes
+            ->assertStatus(201)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.code', 'VIP500')
+            ->assertJsonPath('data.target_user_id', $targetUser->id);
+
+        $promoId = $createRes->json('data.id');
+
+        // Guest cannot use target_user_id promo
+        $this->postJson('/api/promos/validate', [
+            'code' => 'VIP500',
+            'package_id' => $package->id,
+            'travelers_count' => 2,
+        ])->assertStatus(422)->assertJsonPath('data.valid', false);
+
+        // Target user can validate promo
+        $this->withHeader('Authorization', 'Bearer ' . $userToken)
+            ->postJson('/api/promos/validate', [
+                'code' => 'VIP500',
+                'package_id' => $package->id,
+                'travelers_count' => 2,
+            ])
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.valid', true)
+            ->assertJsonPath('data.discount_amount', 500)
+            ->assertJsonPath('data.final_total', 9500);
+
+        // Admin updates and deletes promo
+        $this->withHeader('Authorization', 'Bearer ' . $adminToken)
+            ->patchJson('/api/admin/promos/' . $promoId, ['discount_value' => 750])
+            ->assertOk()
+            ->assertJsonPath('data.discount_value', '750.00');
+
+        $this->withHeader('Authorization', 'Bearer ' . $adminToken)
+            ->deleteJson('/api/admin/promos/' . $promoId)
+            ->assertOk()
+            ->assertJsonPath('success', true);
+    }
+}
