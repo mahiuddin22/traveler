@@ -123,6 +123,7 @@ class AuthAndPromoApiTest extends TestCase
             'name' => 'VIP User',
             'username' => 'vip_user',
             'email' => 'vip@traveler.test',
+            'phone' => '+8801712345678',
             'password_hash' => 'userpass123',
             'role' => User::ROLE_USER,
         ]);
@@ -174,7 +175,14 @@ class AuthAndPromoApiTest extends TestCase
             ->assertStatus(201)
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.code', 'VIP500')
-            ->assertJsonPath('data.target_user_id', $targetUser->id);
+            ->assertJsonPath('data.target_user_id', $targetUser->id)
+            ->assertJsonPath('data.target_user.phone', '+8801712345678');
+
+        $this->withHeader('Authorization', 'Bearer ' . $adminToken)
+            ->getJson('/api/admin/promos/options')
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonStructure(['success', 'message', 'data' => ['users', 'packages']]);
 
         $promoId = $createRes->json('data.id');
 

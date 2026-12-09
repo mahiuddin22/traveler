@@ -91,6 +91,9 @@
                         <a href="/dashboard#history" class="flex items-center rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-stone-50 hover:text-emerald-700" role="menuitem">
                             Tour History
                         </a>
+                        <a id="dropdown-admin-link" href="/admin" class="hidden items-center rounded-xl px-3 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50" role="menuitem">
+                            Admin Panel
+                        </a>
                         <div class="my-1 border-t border-stone-100"></div>
                         <button
                             id="header-logout-btn"
@@ -187,6 +190,7 @@
                 const userNameEl = document.getElementById('header-user-name');
                 const dropNameEl = document.getElementById('dropdown-user-name');
                 const dropEmailEl = document.getElementById('dropdown-user-email');
+                const adminLinkEl = document.getElementById('dropdown-admin-link');
 
                 if (!loginBtn || !userMenu) return;
 
@@ -196,6 +200,11 @@
                 if (token && user) {
                     loginBtn.classList.add('hidden');
                     userMenu.classList.remove('hidden');
+
+                    if (adminLinkEl) {
+                        adminLinkEl.classList.toggle('hidden', user.role !== 'admin');
+                        adminLinkEl.classList.toggle('flex', user.role === 'admin');
+                    }
 
                     userNameEl.textContent = user.name || user.username || 'Traveler';
                     dropNameEl.textContent = user.name || user.username || 'Traveler';

@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Package;
 use App\Models\Promo;
+use App\Models\User;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,13 +19,32 @@ class AdminPromoController extends Controller
     {
         $promos = Promo::query()
             ->with([
-                'targetUser:id,name,username,email',
+                'targetUser:id,name,username,email,phone',
                 'package:id,title,slug',
             ])
             ->latest()
             ->get();
 
         return $this->success($promos, 'Promos fetched successfully.');
+    }
+
+    public function options(): JsonResponse
+    {
+        $users = User::query()
+            ->select(['id', 'name', 'username', 'email', 'phone', 'role'])
+            ->orderBy('name')
+            ->get();
+
+        $packages = Package::query()
+            ->select(['id', 'title', 'slug'])
+            ->where('is_active', true)
+            ->orderBy('title')
+            ->get();
+
+        return $this->success([
+            'users' => $users,
+            'packages' => $packages,
+        ], 'Promo options fetched successfully.');
     }
 
     public function store(Request $request): JsonResponse
@@ -52,7 +73,7 @@ class AdminPromoController extends Controller
             'is_active' => $validated['is_active'] ?? true,
         ]);
 
-        $promo->load(['targetUser:id,name,username,email', 'package:id,title,slug']);
+        $promo->load(['targetUser:id,name,username,email,phone', 'package:id,title,slug']);
 
         return $this->success($promo, 'Promo created successfully.', 201);
     }
@@ -78,7 +99,7 @@ class AdminPromoController extends Controller
         $promo->fill($validated);
         $promo->save();
 
-        $promo->load(['targetUser:id,name,username,email', 'package:id,title,slug']);
+        $promo->load(['targetUser:id,name,username,email,phone', 'package:id,title,slug']);
 
         return $this->success($promo, 'Promo updated successfully.');
     }

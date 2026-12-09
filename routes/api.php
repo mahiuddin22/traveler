@@ -36,6 +36,7 @@ Route::prefix('admin/promos')
     ->middleware(['auth.api', 'admin.api'])
     ->group(function (): void {
         Route::get('/', [AdminPromoController::class, 'index']);
+        Route::get('/options', [AdminPromoController::class, 'options']);
         Route::post('/', [AdminPromoController::class, 'store']);
         Route::patch('/{promo}', [AdminPromoController::class, 'update']);
         Route::delete('/{promo}', [AdminPromoController::class, 'destroy']);
