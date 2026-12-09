@@ -39,6 +39,17 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        $travelerTwo = User::query()->updateOrCreate(
+            ['email' => 'nadia@traveler.test'],
+            [
+                'name' => 'Nadia Karim',
+                'username' => 'nadia',
+                'password_hash' => 'password',
+                'phone' => '+8801700000003',
+                'role' => User::ROLE_USER,
+            ]
+        );
+
         $destinations = collect([
             [
                 'name' => 'Sajek Valley',
