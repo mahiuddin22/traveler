@@ -209,4 +209,69 @@ class AuthAndPromoApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('success', true);
     }
+
+    public function test_dashboard_returns_overview_promos_and_bookings_with_booking_code(): void
+    {
+        $user = User::create([
+            'name' => 'Dash Traveler',
+            'username' => 'dash_traveler',
+            'email' => 'dash@traveler.test',
+            'password_hash' => 'userpass123',
+            'role' => User::ROLE_USER,
+        ]);
+
+        $destination = Destination::create([
+            'name' => 'Dash Hills',
+            'slug' => 'dash-hills-' . uniqid(),
+            'country' => 'Bangladesh',
+        ]);
+
+        $package = Package::create([
+            'destination_id' => $destination->id,
+            'title' => 'Dash Hill Escape',
+            'slug' => 'dash-hill-' . uniqid(),
+            'duration_days' => 2,
+            'price_per_person' => 4000,
+            'max_travelers' => 10,
+            'is_active' => true,
+        ]);
+
+        Promo::create([
+            'code' => 'DASH500',
+            'discount_type' => Promo::TYPE_FIXED_BDT,
+            'discount_value' => 500,
+            'target_user_id' => $user->id,
+            'is_active' => true,
+        ]);
+
+        $token = $this->postJson('/api/auth/login', [
+            'identifier' => $user->email,
+            'password' => 'userpass123',
+        ])->json('data.token');
+
+        $bookingRes = $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->postJson('/api/bookings', [
+                'package_id' => $package->id,
+                'traveler_name' => $user->name,
+                'travel_date' => now()->addDays(5)->toDateString(),
+                'travelers_count' => 2,
+                'promo_code' => 'DASH500',
+            ]);
+
+        $bookingRes
+            ->assertStatus(201)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.final_total', '7500.00');
+
+        $bookingCode = $bookingRes->json('data.booking_code');
+        $this->assertNotEmpty($bookingCode);
+
+        $this->withHeader('Authorization', 'Bearer ' . $token)
+            ->getJson('/api/dashboard')
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.overview.total_trips', 1)
+            ->assertJsonPath('data.overview.active_bookings', 1)
+            ->assertJsonPath('data.bookings.0.booking_code', $bookingCode);
+    }
 }

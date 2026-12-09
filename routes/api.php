@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AdminPromoController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\V1\BookingController;
 use App\Http\Controllers\Api\V1\DestinationController;
 use App\Http\Controllers\Api\V1\PackageController;
@@ -21,6 +22,14 @@ Route::prefix('auth')->group(function (): void {
 });
 
 Route::post('/promos/validate', [PromoController::class, 'validateCode'])
+    ->middleware('optional.auth.api');
+
+Route::get('/dashboard', DashboardController::class)
+    ->middleware('auth.api');
+
+Route::get('/bookings', [BookingController::class, 'index'])
+    ->middleware('optional.auth.api');
+Route::post('/bookings', [BookingController::class, 'store'])
     ->middleware('optional.auth.api');
 
 Route::prefix('admin/promos')

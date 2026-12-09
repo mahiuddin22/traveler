@@ -49,7 +49,7 @@
                             </div>
                             <div>
                                 <label for="checkout-travelers" class="block text-xs font-medium text-slate-700">Travelers</label>
-                                <input id="checkout-travelers" type="number" value="1" min="1" max="{{ (int) $package->max_travelers }}" required oninput="updateCheckoutTotals()" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2 text-sm outline-none focus:border-emerald-500">
+                                <input id="checkout-travelers" type="number" value="1" min="1" max="{{ (int) $package->max_travelers }}" required oninput="handleTravelersChange()" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2 text-sm outline-none focus:border-emerald-500">
                             </div>
                         </div>
 
@@ -99,6 +99,15 @@
         const PKG_SLUG = @js($package->slug);
         const PKG_PRICE = {{ (float) $package->price_per_person }};
         let checkoutDiscount = 0;
+
+        function handleTravelersChange() {
+            const code = document.getElementById('checkout-promo').value.trim();
+            if (code) {
+                validateCheckoutPromo();
+            } else {
+                updateCheckoutTotals();
+            }
+        }
 
         function updateCheckoutTotals() {
             const count = Math.max(1, parseInt(document.getElementById('checkout-travelers').value || 1, 10));
@@ -178,7 +187,7 @@
             }
 
             const token = window.TravelerAuth.getToken();
-            const res = await fetch('/api/v1/bookings', {
+            const res = await fetch('/api/bookings', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -199,7 +208,7 @@
                 showCheckoutFeedback(json.message || 'Could not complete booking.', true);
                 return;
             }
-            showCheckoutFeedback(`Booking #${json.data.id} confirmed! Final total: ৳${Number(json.data.final_total).toLocaleString()}`);
+            showCheckoutFeedback(`Booking ${json.data.booking_code || ('#' + json.data.id)} confirmed! Final total: ৳${Number(json.data.final_total).toLocaleString()}`);
         });
     </script>
 @endsection

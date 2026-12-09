@@ -6,8 +6,10 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 #[Fillable([
+    'booking_code',
     'user_id',
     'package_id',
     'traveler_name',
@@ -39,6 +41,12 @@ class Booking extends Model
 
     protected static function booted(): void
     {
+        static::creating(function (Booking $booking): void {
+            if (empty($booking->booking_code)) {
+                $booking->booking_code = 'TRV-' . strtoupper(Str::random(6));
+            }
+        });
+
         static::saving(function (Booking $booking): void {
             if ($booking->promo_code !== null) {
                 $booking->promo_code = strtoupper(trim($booking->promo_code));
