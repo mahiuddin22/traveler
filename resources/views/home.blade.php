@@ -717,7 +717,7 @@
             return false;
         }
 
-        function bindLivePackageDropdown(inputId, dropdownId, syncOtherId) {
+        function bindLivePackageDropdown(inputId, dropdownId) {
             const input = document.getElementById(inputId);
             const box = document.getElementById(dropdownId);
             if (!input || !box) return;
@@ -751,8 +751,6 @@
                     btn.addEventListener('click', () => {
                         const title = btn.getAttribute('data-pkg-title');
                         input.value = title;
-                        const other = document.getElementById(syncOtherId);
-                        if (other) other.value = title;
                         box.classList.add('hidden');
                         document.querySelectorAll('.package-card').forEach((card) => {
                             const hay = card.dataset.search || '';
@@ -764,8 +762,6 @@
 
             input.addEventListener('input', (e) => {
                 const val = e.target.value;
-                const other = document.getElementById(syncOtherId);
-                if (other) other.value = val;
                 render(val);
                 document.querySelectorAll('.package-card').forEach((card) => {
                     const hay = card.dataset.search || '';
@@ -807,8 +803,8 @@
                     changeYear: true,
                 });
             }
-            bindLivePackageDropdown('package-search', 'hero-search-dropdown', 'home-search-place');
-            bindLivePackageDropdown('home-search-place', 'home-search-dropdown', 'package-search');
+            bindLivePackageDropdown('package-search', 'hero-search-dropdown');
+            bindLivePackageDropdown('home-search-place', 'home-search-dropdown');
         });
 
         // Countdown timers for Limited-Time Offers
