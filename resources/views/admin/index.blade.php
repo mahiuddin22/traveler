@@ -1053,8 +1053,8 @@
                         <p class="text-slate-500">${d.is_featured ? '★ Featured' : 'Standard'} · ${d.packages_count || 0} packages · ${(d.gallery || []).length} slider images</p>
                     </div>
                     <div class="flex gap-2">
-                        <button type="button" onclick="editAdminDest(${d.id})" class="rounded-lg bg-stone-100 px-2.5 py-1 font-semibold hover:bg-stone-200">Edit</button>
-                        <button type="button" onclick="deleteAdminDest(${d.id})" class="rounded-lg bg-rose-50 px-2.5 py-1 font-semibold text-rose-600 hover:bg-rose-100">Delete</button>
+                        <button type="button" onclick="editAdminDest(${d.id})" title="Edit Destination" aria-label="Edit Destination" class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-stone-100 text-slate-700 transition hover:bg-stone-200">✏️</button>
+                        <button type="button" onclick="deleteAdminDest(${d.id})" title="Delete Destination" aria-label="Delete Destination" class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-rose-50 text-rose-600 transition hover:bg-rose-100">🗑️</button>
                     </div>
                 </div>
             `);
@@ -1110,8 +1110,8 @@
                         <p class="text-slate-500">${esc(p.destination?.name)} · ৳${Number(p.price_per_person).toLocaleString()} · ${p.is_active ? 'Active' : 'Hidden'}</p>
                     </div>
                     <div class="flex gap-2">
-                        <button type="button" onclick="editAdminPkg(${p.id})" class="rounded-lg bg-stone-100 px-2.5 py-1 font-semibold hover:bg-stone-200">Edit</button>
-                        <button type="button" onclick="deleteAdminPkg(${p.id})" class="rounded-lg bg-rose-50 px-2.5 py-1 font-semibold text-rose-600 hover:bg-rose-100">Delete</button>
+                        <button type="button" onclick="editAdminPkg(${p.id})" title="Edit Package" aria-label="Edit Package" class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-stone-100 text-slate-700 transition hover:bg-stone-200">✏️</button>
+                        <button type="button" onclick="deleteAdminPkg(${p.id})" title="Delete Package" aria-label="Delete Package" class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-rose-50 text-rose-600 transition hover:bg-rose-100">🗑️</button>
                     </div>
                 </div>
             `);
@@ -1187,11 +1187,11 @@
         function buildUserContactActions(user, contextText = '') {
             if (!user) return '';
             const emailLink = user.email
-                ? `<a href="mailto:${encodeURIComponent(user.email)}?subject=${encodeURIComponent('Traveler Update')}&body=${encodeURIComponent(contextText)}" class="rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-stone-100">✉️ Email</a>`
+                ? `<a href="mailto:${encodeURIComponent(user.email)}?subject=${encodeURIComponent('Traveler Update')}&body=${encodeURIComponent(contextText)}" title="Send Email" aria-label="Send Email" class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-stone-200 bg-stone-50 text-xs text-slate-700 transition hover:bg-stone-100">✉️</a>`
                 : '';
             const waDigits = String(user.whatsapp_number || '').replace(/[^0-9]/g, '');
             const waLink = waDigits
-                ? `<a href="https://wa.me/${waDigits}?text=${encodeURIComponent(contextText || ('Hello ' + (user.name || '') + ','))}" target="_blank" rel="noopener" class="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700">💬 WhatsApp</a>`
+                ? `<a href="https://wa.me/${waDigits}?text=${encodeURIComponent(contextText || ('Hello ' + (user.name || '') + ','))}" target="_blank" rel="noopener" title="Message on WhatsApp" aria-label="Message on WhatsApp" class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-600 text-xs text-white transition hover:bg-emerald-700">💬</a>`
                 : '';
             return `<div class="flex items-center gap-1.5">${emailLink}${waLink}</div>`;
         }
@@ -1236,7 +1236,7 @@
             renderPagedList('subscribers', json.data || [], 12, 'admin-subscribers-list', '<p class="text-slate-400">No subscribers yet.</p>', (s) => `
                 <div class="flex items-center justify-between rounded-xl border border-stone-200 p-3">
                     <div><strong>${esc(s.email)}</strong> ${s.name ? '· ' + esc(s.name) : ''}</div>
-                    <button type="button" onclick="deleteSubscriber(${s.id})" class="text-rose-600 hover:underline">Remove</button>
+                    <button type="button" onclick="deleteSubscriber(${s.id})" title="Remove Subscriber" aria-label="Remove Subscriber" class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-rose-50 text-rose-600 transition hover:bg-rose-100">🗑️</button>
                 </div>
             `);
         }
@@ -1261,8 +1261,8 @@
                         <p class="mt-1 text-slate-700">${esc(r.comment)}</p>
                     </div>
                     <div class="flex gap-2">
-                        <button type="button" onclick="editAdminReview(${r.id})" class="rounded-lg bg-stone-100 px-2.5 py-1 font-semibold">Edit</button>
-                        <button type="button" onclick="deleteAdminReview(${r.id})" class="rounded-lg bg-rose-50 px-2.5 py-1 font-semibold text-rose-600">Delete</button>
+                        <button type="button" onclick="editAdminReview(${r.id})" title="Edit Review" aria-label="Edit Review" class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-stone-100 text-slate-700 transition hover:bg-stone-200">✏️</button>
+                        <button type="button" onclick="deleteAdminReview(${r.id})" title="Delete Review" aria-label="Delete Review" class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-rose-50 text-rose-600 transition hover:bg-rose-100">🗑️</button>
                     </div>
                 </div>
             `);
@@ -1305,7 +1305,7 @@
                     </div>
                     <div class="flex gap-2">
                         <button type="button" onclick="toggleOffer(${o.id}, ${o.is_active ? 'false' : 'true'})" class="rounded-lg bg-stone-100 px-2.5 py-1 font-semibold">${o.is_active ? 'Pause' : 'Activate'}</button>
-                        <button type="button" onclick="deleteOffer(${o.id})" class="rounded-lg bg-rose-50 px-2.5 py-1 font-semibold text-rose-600">Delete</button>
+                        <button type="button" onclick="deleteOffer(${o.id})" title="Delete Offer" aria-label="Delete Offer" class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-rose-50 text-rose-600 transition hover:bg-rose-100">🗑️</button>
                     </div>
                 </div>
             `);
@@ -1346,7 +1346,7 @@
                                 <p class="text-slate-500">${p.target_user ? 'User: ' + esc(p.target_user.name) : 'Public'} · ${p.is_active ? 'Active' : 'Inactive'}</p>
                             </div>
                             <div class="flex gap-2">
-                                <button type="button" onclick="deletePromo(${p.id})" class="rounded-lg bg-rose-50 px-2.5 py-1 font-semibold text-rose-600">Delete</button>
+                                <button type="button" onclick="deletePromo(${p.id})" title="Delete Coupon" aria-label="Delete Coupon" class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-rose-50 text-rose-600 transition hover:bg-rose-100">🗑️</button>
                             </div>
                         </div>
                     `;
@@ -1376,7 +1376,7 @@
                     </div>
                     <div class="flex items-center gap-3">
                         <span class="font-bold text-rose-600">৳${Number(e.amount).toLocaleString()}</span>
-                        <button type="button" onclick="deleteExpense(${e.id})" class="text-slate-400 hover:text-rose-600">✕</button>
+                        <button type="button" onclick="deleteExpense(${e.id})" title="Delete Expense" aria-label="Delete Expense" class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-rose-50 text-rose-600 transition hover:bg-rose-100">🗑️</button>
                     </div>
                 </div>
             `);
@@ -1399,7 +1399,7 @@
                         <p class="font-bold text-slate-900">${esc(n.title)} <span class="rounded bg-emerald-50 px-2 py-0.5 text-[10px] uppercase text-emerald-700">${esc(n.type)}</span></p>
                         <p class="mt-1 text-slate-600">${esc(n.message)}</p>
                     </div>
-                    <button type="button" onclick="deleteNotice(${n.id})" class="text-rose-600 hover:underline">Delete</button>
+                    <button type="button" onclick="deleteNotice(${n.id})" title="Delete Notice" aria-label="Delete Notice" class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-rose-50 text-rose-600 transition hover:bg-rose-100">🗑️</button>
                 </div>
             `);
         }
@@ -1568,8 +1568,8 @@
                     <td class="px-3 py-3 font-semibold text-slate-800">${ev.remaining_seats} / ${ev.total_seats}</td>
                     <td class="px-3 py-3">
                         <div class="flex gap-1.5">
-                            <button type="button" onclick="editAdminEvent(${ev.id})" class="rounded-lg bg-stone-100 px-2.5 py-1 font-semibold hover:bg-stone-200">Edit</button>
-                            <button type="button" onclick="deleteAdminEvent(${ev.id})" class="rounded-lg bg-rose-50 px-2.5 py-1 font-semibold text-rose-600 hover:bg-rose-100">Delete</button>
+                            <button type="button" onclick="editAdminEvent(${ev.id})" title="Edit Tour Event" aria-label="Edit Tour Event" class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-stone-100 text-slate-700 transition hover:bg-stone-200">✏️</button>
+                            <button type="button" onclick="deleteAdminEvent(${ev.id})" title="Delete Tour Event" aria-label="Delete Tour Event" class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-rose-50 text-rose-600 transition hover:bg-rose-100">🗑️</button>
                         </div>
                     </td>
                 </tr>
@@ -1646,7 +1646,7 @@
                         <select onchange="updatePreBookingStatus(${pb.id}, this.value)" class="rounded-lg border border-stone-200 px-2.5 py-1 text-xs font-semibold">
                             ${['pending', 'contacted', 'converted', 'cancelled'].map((st) => `<option value="${st}" ${pb.status === st ? 'selected' : ''}>${st}</option>`).join('')}
                         </select>
-                        <button type="button" onclick="deletePreBooking(${pb.id})" class="rounded-lg bg-rose-50 px-2.5 py-1 font-semibold text-rose-600 hover:bg-rose-100">Delete</button>
+                        <button type="button" onclick="deletePreBooking(${pb.id})" title="Delete Pre-Booking" aria-label="Delete Pre-Booking" class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-rose-50 text-rose-600 transition hover:bg-rose-100">🗑️</button>
                     </div>
                 </div>
             `);
@@ -1693,7 +1693,7 @@
                     </td>
                     <td id="refund-amt-${b.id}" class="px-3 py-3 font-bold text-rose-600">৳${refAmt.toLocaleString()}</td>
                     <td id="refund-net-${b.id}" class="px-3 py-3 font-bold text-sky-700">৳${net.toLocaleString()}</td>
-                    <td class="px-3 py-3"><button type="button" onclick="submitBookingRefund(${b.id})" class="rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-700" data-i18n="can_btn_process">Save Refund</button></td>
+                    <td class="px-3 py-3"><button type="button" onclick="submitBookingRefund(${b.id})" title="Save Refund" aria-label="Save Refund" class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-sm text-white transition hover:bg-emerald-700">💾</button></td>
                 </tr>`;
             });
         }
@@ -1764,11 +1764,11 @@
                     <div class="p-3 text-xs space-y-2">
                         <p class="truncate font-bold text-slate-900">${esc(m.title || m.file_name)}</p>
                         <div class="flex flex-wrap items-center justify-between gap-1.5">
-                            <button type="button" onclick="copyUrlToClipboard('${esc(m.url)}')" class="rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700">Copy URL</button>
-                            <button type="button" onclick="toggleMediaVisibility(${m.id}, ${m.show_on_frontend ? 'false' : 'true'})" class="rounded-lg border border-stone-200 bg-white px-2 py-1 text-[10px] font-semibold ${m.show_on_frontend ? 'text-emerald-700' : 'text-slate-400'}">
-                                ${m.show_on_frontend ? 'Frontend: ON' : 'Frontend: OFF'}
+                            <button type="button" onclick="copyUrlToClipboard('${esc(m.url)}')" title="Copy Media URL" aria-label="Copy Media URL" class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-900 text-xs text-white transition hover:bg-emerald-700">📋</button>
+                            <button type="button" onclick="toggleMediaVisibility(${m.id}, ${m.show_on_frontend ? 'false' : 'true'})" title="Toggle Frontend Visibility" class="rounded-lg border border-stone-200 bg-white px-2 py-1 text-[10px] font-semibold ${m.show_on_frontend ? 'text-emerald-700' : 'text-slate-400'}">
+                                ${m.show_on_frontend ? '👁️ ON' : '🚫 OFF'}
                             </button>
-                            <button type="button" onclick="deleteAdminMedia(${m.id})" class="rounded-lg bg-rose-50 px-2 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-100">Delete</button>
+                            <button type="button" onclick="deleteAdminMedia(${m.id})" title="Delete Media" aria-label="Delete Media" class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-rose-50 text-xs text-rose-600 transition hover:bg-rose-100">🗑️</button>
                         </div>
                     </div>
                 </div>
