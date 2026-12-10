@@ -17,6 +17,7 @@ use Illuminate\Notifications\Notifiable;
     'password_hash',
     'google_id',
     'phone',
+    'whatsapp_number',
     'avatar_url',
     'role',
 ])]
@@ -67,5 +68,10 @@ class User extends Authenticatable
     public function targetedPromos(): HasMany
     {
         return $this->hasMany(Promo::class, 'target_user_id');
+    }
+
+    public function wishlists(): HasMany
+    {
+        return $this->hasMany(Wishlist::class);
     }
 }

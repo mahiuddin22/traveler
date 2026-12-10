@@ -15,7 +15,9 @@ return new class extends Migration
             $table->string('country')->default('Bangladesh');
             $table->string('division')->nullable();
             $table->text('summary')->nullable();
+            $table->text('full_description')->nullable();
             $table->string('image_url')->nullable();
+            $table->json('gallery')->nullable();
             $table->boolean('is_featured')->default(false)->index();
             $table->timestamps();
         });

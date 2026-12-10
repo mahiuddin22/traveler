@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\EnsureWebAdmin;
+use App\Http\Middleware\EnsureWebUser;
 use App\Http\Middleware\ResolveApiToken;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -17,10 +19,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->encryptCookies(except: ['traveler_auth_token']);
         $middleware->alias([
             'auth.api' => ResolveApiToken::class.':required',
             'optional.auth.api' => ResolveApiToken::class.':optional',
             'admin.api' => EnsureAdmin::class,
+            'user.web' => EnsureWebUser::class,
+            'admin.web' => EnsureWebAdmin::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

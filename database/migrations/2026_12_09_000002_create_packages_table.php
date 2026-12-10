@@ -17,6 +17,12 @@ return new class extends Migration
             $table->decimal('price_per_person', 10, 2);
             $table->unsignedSmallInteger('max_travelers')->default(12);
             $table->text('short_description')->nullable();
+            $table->text('full_description')->nullable();
+            $table->string('location')->nullable();
+            $table->json('itinerary')->nullable();
+            $table->json('inclusions')->nullable();
+            $table->json('exclusions')->nullable();
+            $table->json('gallery')->nullable();
             $table->string('image_url')->nullable();
             $table->boolean('is_active')->default(true)->index();
             $table->timestamps();

@@ -11,8 +11,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'package_id',
     'user_id',
     'reviewer_name',
+    'reviewer_avatar',
     'rating',
+    'highlight_tag',
     'comment',
+    'photo_url',
+    'is_featured',
 ])]
 class Review extends Model
 {
@@ -22,6 +26,7 @@ class Review extends Model
     {
         return [
             'rating' => 'integer',
+            'is_featured' => 'boolean',
         ];
     }
 

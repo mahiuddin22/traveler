@@ -12,6 +12,7 @@ use Illuminate\Support\Str;
     'booking_code',
     'user_id',
     'package_id',
+    'tour_event_id',
     'traveler_name',
     'traveler_email',
     'traveler_phone',
@@ -21,6 +22,11 @@ use Illuminate\Support\Str;
     'promo_code',
     'discount_amount',
     'final_total',
+    'payment_status',
+    'paid_amount',
+    'refund_percent',
+    'refund_amount',
+    'cancelled_at',
     'status',
     'notes',
 ])]
@@ -36,6 +42,10 @@ class Booking extends Model
             'price_per_person' => 'decimal:2',
             'discount_amount' => 'decimal:2',
             'final_total' => 'decimal:2',
+            'paid_amount' => 'decimal:2',
+            'refund_percent' => 'decimal:2',
+            'refund_amount' => 'decimal:2',
+            'cancelled_at' => 'datetime',
         ];
     }
 
@@ -79,5 +89,10 @@ class Booking extends Model
     public function package(): BelongsTo
     {
         return $this->belongsTo(Package::class);
+    }
+
+    public function tourEvent(): BelongsTo
+    {
+        return $this->belongsTo(TourEvent::class);
     }
 }

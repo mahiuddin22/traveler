@@ -7,15 +7,15 @@
                 <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-600 text-base font-bold text-white shadow-xs">
                     T
                 </span>
-                <h1 class="mt-4 text-2xl font-bold tracking-tight text-slate-900">Welcome back</h1>
-                <p id="auth-subtitle" class="mt-1 text-xs text-slate-500">Sign in to continue your booking or manage trips.</p>
+                <h1 data-i18n="auth_welcome" class="mt-4 text-2xl font-bold tracking-tight text-slate-900">Welcome back</h1>
+                <p id="auth-subtitle" data-i18n="auth_subtitle" class="mt-1 text-xs text-slate-500">Sign in to continue your booking or manage trips.</p>
             </div>
 
             <div class="mt-6 grid grid-cols-2 rounded-2xl bg-stone-100 p-1 text-xs font-semibold">
-                <button id="tab-login" type="button" onclick="switchAuthTab('login')" class="rounded-xl bg-white py-2 text-slate-900 shadow-xs transition">
+                <button id="tab-login" type="button" data-i18n="btn_sign_in" onclick="switchAuthTab('login')" class="rounded-xl bg-white py-2 text-slate-900 shadow-xs transition">
                     Sign In
                 </button>
-                <button id="tab-register" type="button" onclick="switchAuthTab('register')" class="rounded-xl py-2 text-slate-500 transition hover:text-slate-900">
+                <button id="tab-register" type="button" data-i18n="btn_create_account" onclick="switchAuthTab('register')" class="rounded-xl py-2 text-slate-500 transition hover:text-slate-900">
                     Create Account
                 </button>
             </div>
@@ -25,7 +25,7 @@
             {{-- Login Form --}}
             <form id="login-form" class="mt-5 space-y-4">
                 <div>
-                    <label for="login-identifier" class="block text-xs font-medium text-slate-700">Email (or Admin Username)</label>
+                    <label for="login-identifier" data-i18n="lbl_identifier" class="block text-xs font-medium text-slate-700">Email (or Admin Username)</label>
                     <input
                         id="login-identifier"
                         type="text"
@@ -37,7 +37,7 @@
                 </div>
 
                 <div>
-                    <label for="login-password" class="block text-xs font-medium text-slate-700">Password</label>
+                    <label for="login-password" data-i18n="lbl_password" class="block text-xs font-medium text-slate-700">Password</label>
                     <input
                         id="login-password"
                         type="password"
@@ -48,7 +48,7 @@
                     >
                 </div>
 
-                <button type="submit" class="w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700">
+                <button type="submit" data-i18n="btn_sign_in" class="w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700">
                     Sign In
                 </button>
             </form>
@@ -56,26 +56,26 @@
             {{-- Register Form --}}
             <form id="register-form" class="mt-5 hidden space-y-4">
                 <div>
-                    <label for="reg-name" class="block text-xs font-medium text-slate-700">Full Name</label>
+                    <label for="reg-name" data-i18n="lbl_full_name" class="block text-xs font-medium text-slate-700">Full Name</label>
                     <input id="reg-name" type="text" required placeholder="Arafat Rahman" class="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
                 </div>
 
                 <div>
-                    <label for="reg-email" class="block text-xs font-medium text-slate-700">Email</label>
+                    <label for="reg-email" data-i18n="lbl_email" class="block text-xs font-medium text-slate-700">Email</label>
                     <input id="reg-email" type="email" required placeholder="you@example.com" class="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
                 </div>
 
                 <div>
-                    <label for="reg-phone" class="block text-xs font-medium text-slate-700">Phone (Optional)</label>
+                    <label for="reg-phone" data-i18n="lbl_phone" class="block text-xs font-medium text-slate-700">Phone (Optional)</label>
                     <input id="reg-phone" type="text" placeholder="+88017..." class="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
                 </div>
 
                 <div>
-                    <label for="reg-password" class="block text-xs font-medium text-slate-700">Password</label>
+                    <label for="reg-password" data-i18n="lbl_password" class="block text-xs font-medium text-slate-700">Password</label>
                     <input id="reg-password" type="password" required minlength="6" placeholder="At least 6 characters" class="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
                 </div>
 
-                <button type="submit" class="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700">
+                <button type="submit" data-i18n="btn_create_account" class="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700">
                     Create Account
                 </button>
             </form>

@@ -16,6 +16,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'price_per_person',
     'max_travelers',
     'short_description',
+    'full_description',
+    'location',
+    'itinerary',
+    'inclusions',
+    'exclusions',
+    'gallery',
     'image_url',
     'is_active',
 ])]
@@ -29,6 +35,10 @@ class Package extends Model
             'duration_days' => 'integer',
             'price_per_person' => 'decimal:2',
             'max_travelers' => 'integer',
+            'itinerary' => 'array',
+            'inclusions' => 'array',
+            'exclusions' => 'array',
+            'gallery' => 'array',
             'is_active' => 'boolean',
         ];
     }
@@ -51,5 +61,20 @@ class Package extends Model
     public function promos(): HasMany
     {
         return $this->hasMany(Promo::class);
+    }
+
+    public function wishlists(): HasMany
+    {
+        return $this->hasMany(Wishlist::class);
+    }
+
+    public function limitedOffers(): HasMany
+    {
+        return $this->hasMany(LimitedOffer::class);
+    }
+
+    public function tourEvents(): HasMany
+    {
+        return $this->hasMany(TourEvent::class);
     }
 }

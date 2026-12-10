@@ -13,7 +13,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'country',
     'division',
     'summary',
+    'full_description',
     'image_url',
+    'gallery',
     'is_featured',
 ])]
 class Destination extends Model
@@ -23,6 +25,7 @@ class Destination extends Model
     protected function casts(): array
     {
         return [
+            'gallery' => 'array',
             'is_featured' => 'boolean',
         ];
     }

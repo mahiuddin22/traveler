@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\ApiToken;
 use App\Models\User;
 use App\Support\ApiResponse;
@@ -49,11 +50,20 @@ class AuthController extends Controller
 
         $token = ApiToken::issueFor($user, 'login');
 
+        ActivityLog::record(
+            'user.login',
+            "{$user->name} ({$user->email}) logged in at " . now()->format('Y-m-d H:i:s') . '.',
+            $user,
+            'User',
+            $user->id,
+            $request->ip()
+        );
+
         return $this->success([
             'user' => $this->formatUser($user),
             'token' => $token,
             'token_type' => 'Bearer',
-        ], 'Logged in successfully.');
+        ], 'Logged in successfully.')->withCookie(cookie('traveler_auth_token', $token, 60 * 24 * 30, '/', null, false, false));
     }
 
     public function register(Request $request): JsonResponse
@@ -87,7 +97,7 @@ class AuthController extends Controller
             'user' => $this->formatUser($user),
             'token' => $token,
             'token_type' => 'Bearer',
-        ], 'Account registered successfully.', 201);
+        ], 'Account registered successfully.', 201)->withCookie(cookie('traveler_auth_token', $token, 60 * 24 * 30, '/', null, false, false));
     }
 
     public function google(Request $request): JsonResponse
@@ -138,7 +148,7 @@ class AuthController extends Controller
             'user' => $this->formatUser($user),
             'token' => $token,
             'token_type' => 'Bearer',
-        ], 'Google sign-in successful.');
+        ], 'Google sign-in successful.')->withCookie(cookie('traveler_auth_token', $token, 60 * 24 * 30, '/', null, false, false));
     }
 
     public function me(Request $request): JsonResponse
@@ -148,12 +158,30 @@ class AuthController extends Controller
         ], 'Profile fetched successfully.');
     }
 
+    public function logout(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        if ($user) {
+            ActivityLog::record(
+                'user.logout',
+                "{$user->name} ({$user->email}) logged out at " . now()->format('Y-m-d H:i:s') . '.',
+                $user,
+                'User',
+                $user->id,
+                $request->ip()
+            );
+        }
+
+        return $this->success(null, 'Logged out successfully.')->withoutCookie('traveler_auth_token');
+    }
+
     public function updateMe(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:120'],
             'phone' => ['nullable', 'string', 'max:30'],
-            'avatar_url' => ['nullable', 'url', 'max:500'],
+            'whatsapp_number' => ['nullable', 'string', 'max:30'],
+            'avatar_url' => ['nullable', 'string', 'max:500'],
         ]);
 
         $user = $request->user();
@@ -163,6 +191,31 @@ class AuthController extends Controller
         return $this->success([
             'user' => $this->formatUser($user->fresh()),
         ], 'Profile updated successfully.');
+    }
+
+    public function uploadAvatar(Request $request): JsonResponse
+    {
+        $request->validate([
+            'avatar' => ['required', 'image', 'max:3072'],
+        ]);
+
+        $file = $request->file('avatar');
+        $dir = public_path('uploads/avatars');
+        if (! is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        $user = $request->user();
+        $ext = $file->getClientOriginalExtension() ?: 'png';
+        $filename = 'avatar_' . $user->id . '_' . time() . '.' . $ext;
+        $file->move($dir, $filename);
+
+        $user->avatar_url = '/uploads/avatars/' . $filename;
+        $user->save();
+
+        return $this->success([
+            'user' => $this->formatUser($user->fresh()),
+        ], 'Profile photo uploaded successfully.');
     }
 
     private function resolveGoogleProfile(array $validated): ?array
@@ -219,6 +272,10 @@ class AuthController extends Controller
 
     private function formatUser(User $user): array
     {
+        $gravatarUrl = $user->email
+            ? 'https://www.gravatar.com/avatar/' . md5(strtolower(trim($user->email))) . '?d=404&s=200'
+            : null;
+
         return [
             'id' => $user->id,
             'name' => $user->name,
@@ -226,7 +283,9 @@ class AuthController extends Controller
             'email' => $user->email,
             'google_id' => $user->google_id,
             'phone' => $user->phone,
+            'whatsapp_number' => $user->whatsapp_number,
             'avatar_url' => $user->avatar_url,
+            'effective_avatar_url' => $user->avatar_url ?: $gravatarUrl ?: '/images/default-avatar.svg',
             'role' => $user->role,
             'created_at' => $user->created_at?->toISOString(),
         ];

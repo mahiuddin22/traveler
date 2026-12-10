@@ -20,6 +20,7 @@ return new class extends Migration
             $table->string('password_hash')->nullable();
             $table->string('google_id')->nullable()->unique();
             $table->string('phone', 30)->nullable();
+            $table->string('whatsapp_number', 30)->nullable();
             $table->string('avatar_url')->nullable();
             $table->string('role', 20)->default('user')->index();
             $table->rememberToken();

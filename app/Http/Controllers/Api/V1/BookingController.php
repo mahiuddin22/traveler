@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Package;
 use App\Models\Promo;
+use App\Models\TourEvent;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -34,6 +35,7 @@ class BookingController extends Controller
         $validated = $request->validate([
             'user_id' => ['nullable', 'integer', 'exists:users,id'],
             'package_id' => ['required', 'integer', 'exists:packages,id'],
+            'tour_event_id' => ['required', 'integer', 'exists:tour_events,id'],
             'traveler_name' => ['required', 'string', 'max:120'],
             'traveler_email' => ['nullable', 'email', 'max:150'],
             'traveler_phone' => ['nullable', 'string', 'max:30'],
@@ -41,6 +43,7 @@ class BookingController extends Controller
             'travelers_count' => ['required', 'integer', 'min:1', 'max:50'],
             'promo_code' => ['nullable', 'string', 'max:50'],
             'notes' => ['nullable', 'string', 'max:1000'],
+            'agreed_terms' => ['accepted'],
         ]);
 
         $package = Package::query()->where('is_active', true)->find($validated['package_id']);
@@ -52,6 +55,23 @@ class BookingController extends Controller
         $userId = $validated['user_id'] ?? $request->user()?->id;
         $travelersCount = (int) $validated['travelers_count'];
         $pricePerPerson = (float) $package->price_per_person;
+
+        $tourEvent = TourEvent::query()
+            ->where('is_active', true)
+            ->where('package_id', $package->id)
+            ->find($validated['tour_event_id']);
+        if (! $tourEvent || in_array($tourEvent->status, ['cancelled', 'completed'], true)) {
+            return $this->error('Booking is only available for an active upcoming Tour Event.', 422);
+        }
+        $bookedSeats = (int) $tourEvent->bookings()->where('status', '!=', 'cancelled')->sum('travelers_count');
+        if (($bookedSeats + $travelersCount) > (int) $tourEvent->total_seats) {
+            $remaining = max(0, (int) $tourEvent->total_seats - $bookedSeats);
+            return $this->error("Only {$remaining} seat(s) left for this event.", 422);
+        }
+        if ((float) $tourEvent->price_per_person > 0) {
+            $pricePerPerson = (float) $tourEvent->price_per_person;
+        }
+
         $subtotal = round($pricePerPerson * $travelersCount, 2);
 
         $promoCode = null;
@@ -74,6 +94,7 @@ class BookingController extends Controller
         $booking = Booking::create([
             'user_id' => $userId,
             'package_id' => $package->id,
+            'tour_event_id' => $tourEvent?->id,
             'traveler_name' => $validated['traveler_name'],
             'traveler_email' => $validated['traveler_email'] ?? null,
             'traveler_phone' => $validated['traveler_phone'] ?? null,
