@@ -11,6 +11,7 @@ return new class extends Migration
         Schema::create('media_items', function (Blueprint $table) {
             $table->id();
             $table->string('title')->nullable();
+            $table->text('description')->nullable();
             $table->string('type', 20)->default('image')->index(); // image | video
             $table->string('url');
             $table->string('file_name');

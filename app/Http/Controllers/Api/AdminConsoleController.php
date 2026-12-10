@@ -737,6 +737,7 @@ class AdminConsoleController extends Controller
         $request->validate([
             'file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,svg,gif,mp4,webm,mov', 'max:25600'],
             'title' => ['nullable', 'string', 'max:160'],
+            'description' => ['nullable', 'string', 'max:1000'],
             'show_on_frontend' => ['sometimes', 'boolean'],
         ]);
 
@@ -758,6 +759,7 @@ class AdminConsoleController extends Controller
 
         $item = MediaItem::create([
             'title' => $request->input('title') ?: pathinfo($origName, PATHINFO_FILENAME),
+            'description' => $request->input('description') ?: null,
             'type' => $type,
             'url' => '/uploads/gallery/' . $filename,
             'file_name' => $origName ?: $filename,
@@ -774,6 +776,7 @@ class AdminConsoleController extends Controller
     {
         $validated = $request->validate([
             'title' => ['sometimes', 'string', 'max:160'],
+            'description' => ['nullable', 'string', 'max:1000'],
             'show_on_frontend' => ['sometimes', 'boolean'],
         ]);
 

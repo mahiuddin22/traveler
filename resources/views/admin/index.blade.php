@@ -641,7 +641,10 @@
                             <input id="gal-show-front" type="checkbox" checked> <span data-i18n="gal_show_front">Show on Frontend Gallery</span>
                         </label>
                     </div>
-                    <div id="gal-dropzone" class="mt-4 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-stone-300 bg-stone-50 p-6 text-center transition hover:border-emerald-500">
+                    <div class="mt-4">
+                        <input id="gal-upload-desc" type="text" placeholder="Optional caption / description for uploaded photos or videos..." class="w-full rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2 text-xs outline-none focus:border-emerald-500 focus:bg-white">
+                    </div>
+                    <div id="gal-dropzone" class="mt-3 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-stone-300 bg-stone-50 p-6 text-center transition hover:border-emerald-500">
                         <p data-i18n="gal_drag_drop" class="text-xs font-semibold text-slate-700">Drag &amp; Drop Photos or Videos here</p>
                         <p data-i18n="gal_or_click" class="mt-1 text-[11px] text-slate-400">or click below to select files</p>
                         <input id="gal-file-input" type="file" multiple accept="image/*,video/mp4,video/webm,video/quicktime" class="mt-3 text-xs text-slate-600 file:mr-3 file:rounded-xl file:border-0 file:bg-emerald-600 file:px-4 py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-emerald-700">
@@ -1777,7 +1780,11 @@
                     </div>
                     <div class="p-3 text-xs space-y-2">
                         <p class="truncate font-bold text-slate-900">${esc(m.title || m.file_name)}</p>
-                        <div class="flex flex-wrap items-center justify-between gap-1.5">
+                        <div class="flex items-center gap-1.5">
+                            <input id="media-desc-${m.id}" type="text" value="${esc(m.description || '')}" placeholder="Optional description..." class="w-full rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-[11px] text-slate-700 outline-none focus:border-emerald-500">
+                            <button type="button" onclick="saveMediaDescription(${m.id})" title="Save Description" aria-label="Save Description" class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-600 text-white transition hover:bg-emerald-700">${adminIcon('save')}</button>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1">
                             <button type="button" onclick="copyUrlToClipboard('${esc(m.url)}')" title="Copy Media URL" aria-label="Copy Media URL" class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-900 text-white transition hover:bg-emerald-700">${adminIcon('copy')}</button>
                             <button type="button" onclick="toggleMediaVisibility(${m.id}, ${m.show_on_frontend ? 'false' : 'true'})" title="${m.show_on_frontend ? 'Hide from Frontend' : 'Show on Frontend'}" aria-label="Toggle Frontend Visibility" class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-stone-200 bg-white ${m.show_on_frontend ? 'text-emerald-700' : 'text-slate-400'}">
                                 ${m.show_on_frontend ? adminIcon('eye') : adminIcon('eyeOff')}
@@ -1793,10 +1800,12 @@
 
         async function uploadMediaFiles(files, showOnFrontend = true) {
             const uploaded = [];
+            const desc = (document.getElementById('gal-upload-desc')?.value || '').trim();
             for (const f of files) {
                 const fd = new FormData();
                 fd.append('file', f);
                 fd.append('show_on_frontend', showOnFrontend ? '1' : '0');
+                if (desc) fd.append('description', desc);
                 const res = await fetch('/api/admin/media', {
                     method: 'POST',
                     headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + window.TravelerAuth.getToken() },
@@ -1810,10 +1819,18 @@
                 }
             }
             if (uploaded.length > 0) {
+                const descInput = document.getElementById('gal-upload-desc');
+                if (descInput) descInput.value = '';
                 window.TravelerToast(`${uploaded.length} file(s) uploaded to gallery!`, 'success');
                 await loadAdminMedia();
             }
             return uploaded;
+        }
+
+        async function saveMediaDescription(id) {
+            const desc = document.getElementById(`media-desc-${id}`)?.value.trim() || '';
+            await adminSubmit('/api/admin/media/' + id, 'PATCH', { description: desc }, 'Description saved!');
+            loadAdminMedia();
         }
 
         async function toggleMediaVisibility(id, show) {
