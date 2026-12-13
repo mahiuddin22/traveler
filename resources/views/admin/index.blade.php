@@ -214,15 +214,22 @@
                             <div><label data-i18n="lbl_division" class="font-medium text-slate-700">Division</label><input id="adest-division" type="text" placeholder="Rangamati" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
                             <div><label data-i18n="lbl_country" class="font-medium text-slate-700">Country</label><input id="adest-country" type="text" value="Bangladesh" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
                         </div>
+                        <div class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-2.5">
+                            <label class="block text-[11px] font-semibold text-emerald-900">Same as Package (Auto-fill Cover &amp; Slider Images)</label>
+                            <select id="adest-same-as-pkg" onchange="applySameAsPackageToDest(this.value)" class="mt-1 w-full rounded-xl border border-emerald-200 bg-white px-3 py-1.5 text-xs">
+                                <option value="">— Select a package to copy all its images —</option>
+                            </select>
+                        </div>
                         <div>
                             <div class="flex items-center justify-between gap-2">
                                 <label data-i18n="lbl_cover_img" class="font-medium text-slate-700">Cover Image URL</label>
                                 <span class="text-[10px] font-medium text-emerald-700">900×600 px · 3:2</span>
                             </div>
                             <div class="mt-1 flex gap-2">
-                                <input id="adest-img" type="text" placeholder="https://... or choose from gallery" class="w-full rounded-xl border border-stone-200 px-3 py-2">
+                                <input id="adest-img" type="text" oninput="updateSingleThumb('adest-img','adest-img-preview')" placeholder="https://... or choose from gallery" class="w-full rounded-xl border border-stone-200 px-3 py-2">
                                 <button type="button" onclick="openMediaTray({ targetId: 'adest-img', type: 'image' })" class="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-semibold text-white hover:bg-emerald-700">Gallery</button>
                             </div>
+                            <div id="adest-img-preview" class="mt-2 hidden"></div>
                             <p class="mt-1 text-[10px] text-slate-400">Recommended: 900×600 px (3:2 landscape), JPG/PNG/WEBP.</p>
                         </div>
                         <div>
@@ -230,7 +237,8 @@
                                 <label data-i18n="lbl_slider_gallery" class="font-medium text-slate-700">Slider Gallery Image URLs (one per line)</label>
                                 <span class="text-[10px] font-medium text-emerald-700">1200×800 px</span>
                             </div>
-                            <textarea id="adest-gallery" rows="3" placeholder="https://...&#10;https://..." class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></textarea>
+                            <textarea id="adest-gallery" rows="3" oninput="updateGalleryThumbs('adest-gallery','adest-gallery-preview')" placeholder="https://...&#10;https://..." class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></textarea>
+                            <div id="adest-gallery-preview" class="mt-2 hidden flex flex-wrap gap-2"></div>
                             <button type="button" onclick="openMediaTray({ targetId: 'adest-gallery', multiple: true, type: 'image' })" class="mt-1.5 rounded-xl bg-slate-800 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-700">+ Pick Slider Photos from Gallery</button>
                         </div>
                         <div><label data-i18n="lbl_short_summary" class="font-medium text-slate-700">Short Summary</label><textarea id="adest-summary" rows="2" required class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></textarea></div>
@@ -271,12 +279,16 @@
                         <div>
                             <div class="flex items-center justify-between gap-2">
                                 <label data-i18n="lbl_cover_img" class="font-medium text-slate-700">Featured / Cover Image URL</label>
-                                <span class="text-[10px] font-medium text-emerald-700">900×600 px · 3:2</span>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="applySameAsDestToPkg()" class="rounded-lg bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 hover:bg-emerald-100">Same as Destination</button>
+                                    <span class="text-[10px] font-medium text-emerald-700">900×600 px · 3:2</span>
+                                </div>
                             </div>
                             <div class="mt-1 flex gap-2">
-                                <input id="apkg-img" type="text" placeholder="https://... or choose from gallery" class="w-full rounded-xl border border-stone-200 px-3 py-2">
+                                <input id="apkg-img" type="text" oninput="updateSingleThumb('apkg-img','apkg-img-preview')" placeholder="https://... or choose from gallery" class="w-full rounded-xl border border-stone-200 px-3 py-2">
                                 <button type="button" onclick="openMediaTray({ targetId: 'apkg-img', type: 'image' })" class="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-semibold text-white hover:bg-emerald-700">Gallery</button>
                             </div>
+                            <div id="apkg-img-preview" class="mt-2 hidden"></div>
                             <p class="mt-1 text-[10px] text-slate-400">Recommended: 900×600 px (3:2 landscape), JPG/PNG/WEBP.</p>
                         </div>
                         <div>
@@ -284,7 +296,8 @@
                                 <label data-i18n="lbl_pkg_gallery" class="font-medium text-slate-700">Package Details Gallery URLs (one per line)</label>
                                 <span class="text-[10px] font-medium text-emerald-700">1200×800 px</span>
                             </div>
-                            <textarea id="apkg-gallery" rows="3" placeholder="/images/tours/...&#10;/images/tours/..." class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></textarea>
+                            <textarea id="apkg-gallery" rows="3" oninput="updateGalleryThumbs('apkg-gallery','apkg-gallery-preview')" placeholder="/images/tours/...&#10;/images/tours/..." class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></textarea>
+                            <div id="apkg-gallery-preview" class="mt-2 hidden flex flex-wrap gap-2"></div>
                             <button type="button" onclick="openMediaTray({ targetId: 'apkg-gallery', multiple: true, type: 'image' })" class="mt-1.5 rounded-xl bg-slate-800 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-700">+ Pick Package Gallery Photos</button>
                         </div>
                         <div><label data-i18n="lbl_short_summary" class="font-medium text-slate-700">Short Summary</label><textarea id="apkg-short" rows="2" required class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></textarea></div>
@@ -381,12 +394,16 @@
                         <div>
                             <div class="flex items-center justify-between gap-2">
                                 <label class="font-medium">Cover Image URL</label>
-                                <span class="text-[10px] font-medium text-emerald-700">1200×675 px · 16:9</span>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" onclick="applySameAsPkgToEvent()" class="rounded-lg bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 hover:bg-emerald-100">Same as Package</button>
+                                    <span class="text-[10px] font-medium text-emerald-700">1200×675 px · 16:9</span>
+                                </div>
                             </div>
                             <div class="mt-1 flex gap-2">
-                                <input id="ev-cover" type="text" placeholder="Optional (defaults to package image)" class="w-full rounded-xl border border-stone-200 px-3 py-2">
+                                <input id="ev-cover" type="text" oninput="updateSingleThumb('ev-cover','ev-cover-preview')" placeholder="Optional (defaults to package image)" class="w-full rounded-xl border border-stone-200 px-3 py-2">
                                 <button type="button" onclick="openMediaTray({ targetId: 'ev-cover', type: 'image' })" class="shrink-0 rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700">Gallery</button>
                             </div>
+                            <div id="ev-cover-preview" class="mt-2 hidden"></div>
                         </div>
                         <div>
                             <label class="font-medium">Event Description</label>
@@ -501,9 +518,10 @@
                                 <span class="text-[10px] font-medium text-emerald-700">200×200 px · 1:1</span>
                             </div>
                             <div class="mt-1 flex gap-2">
-                                <input id="arev-avatar" type="text" placeholder="https://... or choose from gallery" class="w-full rounded-xl border border-stone-200 px-3 py-2">
+                                <input id="arev-avatar" type="text" oninput="updateSingleThumb('arev-avatar','arev-avatar-preview')" placeholder="https://... or choose from gallery" class="w-full rounded-xl border border-stone-200 px-3 py-2">
                                 <button type="button" onclick="openMediaTray({ targetId: 'arev-avatar', type: 'image' })" class="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-semibold text-white hover:bg-emerald-700">Gallery</button>
                             </div>
+                            <div id="arev-avatar-preview" class="mt-2 hidden"></div>
                         </div>
                         <div>
                             <div class="flex items-center justify-between gap-2">
@@ -511,9 +529,10 @@
                                 <span class="text-[10px] font-medium text-emerald-700">900×600 px · 3:2</span>
                             </div>
                             <div class="mt-1 flex gap-2">
-                                <input id="arev-photo" type="text" placeholder="https://... or choose from gallery" class="w-full rounded-xl border border-stone-200 px-3 py-2">
+                                <input id="arev-photo" type="text" oninput="updateSingleThumb('arev-photo','arev-photo-preview')" placeholder="https://... or choose from gallery" class="w-full rounded-xl border border-stone-200 px-3 py-2">
                                 <button type="button" onclick="openMediaTray({ targetId: 'arev-photo', type: 'image' })" class="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-semibold text-white hover:bg-emerald-700">Gallery</button>
                             </div>
+                            <div id="arev-photo-preview" class="mt-2 hidden"></div>
                         </div>
                         <div><label data-i18n="lbl_comment" class="font-medium">Comment</label><textarea id="arev-comment" rows="3" required class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></textarea></div>
                         <label class="flex items-center gap-2"><input id="arev-featured" type="checkbox" checked> <span data-i18n="lbl_show_slider">Show in Frontend Slider</span></label>
@@ -656,11 +675,11 @@
                                 <label data-i18n="lbl_banner_img" class="font-semibold text-slate-800">Banner Image (Select from Gallery or URL)</label>
                                 <span class="text-[10px] font-medium text-emerald-700">1400×600 px · JPG/PNG/WEBP · Max 4MB</span>
                             </div>
-                            <img id="set-banner-preview" src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80" alt="Banner preview" class="h-24 w-full rounded-xl border border-stone-200 object-cover">
                             <div class="flex gap-2">
                                 <input id="set-banner-img" type="text" placeholder="https://... or /images/tours/..." oninput="if(this.value.trim()) document.getElementById('set-banner-preview').src = this.value.trim()" class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2">
                                 <button type="button" onclick="openMediaTray({ targetId: 'set-banner-img', previewId: 'set-banner-preview', type: 'image' })" class="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-semibold text-white hover:bg-emerald-700">Select from Gallery</button>
                             </div>
+                            <img id="set-banner-preview" src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80" alt="Banner preview" class="h-24 w-full rounded-xl border border-stone-200 object-cover">
                             <p class="text-[11px] text-slate-500">Recommended: <strong>1400×600 px</strong> (16:7 landscape), Format: <strong>JPG / PNG / WEBP</strong>. Upload new images via Media Gallery.</p>
                         </div>
                         <div class="grid grid-cols-2 gap-2">
@@ -1245,6 +1264,8 @@
             document.getElementById('adest-country').value = d.country || 'Bangladesh';
             document.getElementById('adest-img').value = d.image_url || '';
             document.getElementById('adest-gallery').value = Array.isArray(d.gallery) ? d.gallery.join('\n') : '';
+            updateSingleThumb('adest-img', 'adest-img-preview');
+            updateGalleryThumbs('adest-gallery', 'adest-gallery-preview');
             document.getElementById('adest-summary').value = d.summary || '';
             document.getElementById('adest-full').value = d.full_description || '';
             document.getElementById('adest-featured').checked = Boolean(d.is_featured);
@@ -1254,6 +1275,8 @@
         function resetDestForm() {
             document.getElementById('admin-dest-form').reset();
             document.getElementById('adest-id').value = '';
+            updateSingleThumb('adest-img', 'adest-img-preview');
+            updateGalleryThumbs('adest-gallery', 'adest-gallery-preview');
             window.syncRichEditors?.();
         }
 
@@ -1278,6 +1301,8 @@
             document.getElementById('aexp-pkg').innerHTML = '<option value="">General</option>' + pkgOpts;
             const evPkgSelect = document.getElementById('ev-package-id');
             if (evPkgSelect) evPkgSelect.innerHTML = pkgOpts;
+            const samePkgSelect = document.getElementById('adest-same-as-pkg');
+            if (samePkgSelect) samePkgSelect.innerHTML = '<option value="">— Select a package to copy all its images —</option>' + pkgOpts;
 
             renderPagedList('packages', cachedPackages, 8, 'admin-packages-list', '<p class="text-slate-400">No packages yet.</p>', (p) => `
                 <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-stone-200 p-3">
@@ -1305,6 +1330,8 @@
             document.getElementById('apkg-location').value = p.location || '';
             document.getElementById('apkg-img').value = p.image_url || '';
             document.getElementById('apkg-gallery').value = Array.isArray(p.gallery) ? p.gallery.join('\n') : '';
+            updateSingleThumb('apkg-img', 'apkg-img-preview');
+            updateGalleryThumbs('apkg-gallery', 'apkg-gallery-preview');
             document.getElementById('apkg-short').value = p.short_description || '';
             document.getElementById('apkg-full').value = p.full_description || '';
             document.getElementById('apkg-active').checked = Boolean(p.is_active);
@@ -1315,6 +1342,8 @@
             document.getElementById('admin-pkg-form').reset();
             document.getElementById('apkg-id').value = '';
             document.getElementById('apkg-gallery').value = '';
+            updateSingleThumb('apkg-img', 'apkg-img-preview');
+            updateGalleryThumbs('apkg-gallery', 'apkg-gallery-preview');
             window.syncRichEditors?.();
         }
 
@@ -1773,6 +1802,7 @@
             document.getElementById('ev-status').value = ev.status || 'upcoming';
             document.getElementById('ev-meeting').value = ev.meeting_point || '';
             document.getElementById('ev-cover').value = ev.cover_image_url || '';
+            updateSingleThumb('ev-cover', 'ev-cover-preview');
             document.getElementById('ev-desc').value = ev.description || '';
             document.getElementById('ev-active').checked = !!ev.is_active;
             window.syncRichEditors?.();
@@ -1782,6 +1812,7 @@
             document.getElementById('admin-event-form')?.reset();
             document.getElementById('ev-edit-id').value = '';
             document.getElementById('ev-desc').value = '';
+            updateSingleThumb('ev-cover', 'ev-cover-preview');
             window.syncRichEditors?.();
         }
 
@@ -2142,6 +2173,7 @@
                 } else {
                     target.value = selectedItems[0].url;
                 }
+                target.dispatchEvent(new Event('input', { bubbles: true }));
             }
             if (trayConfig.previewId) {
                 const prev = document.getElementById(trayConfig.previewId);
@@ -2149,6 +2181,71 @@
             }
             closeMediaTray();
             window.TravelerToast('Selected from gallery!', 'success');
+        }
+
+        function updateSingleThumb(inputId, previewWrapId) {
+            const val = (document.getElementById(inputId)?.value || '').trim();
+            const wrap = document.getElementById(previewWrapId);
+            if (!wrap) return;
+            if (!val) {
+                wrap.innerHTML = '';
+                wrap.classList.add('hidden');
+                return;
+            }
+            wrap.classList.remove('hidden');
+            wrap.innerHTML = `<img src="${esc(val)}" alt="Preview" onerror="this.style.display='none'" class="h-16 w-24 rounded-xl border border-stone-200 bg-white object-cover shadow-2xs">`;
+        }
+
+        function updateGalleryThumbs(textareaId, previewWrapId) {
+            const raw = document.getElementById(textareaId)?.value || '';
+            const urls = raw.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+            const wrap = document.getElementById(previewWrapId);
+            if (!wrap) return;
+            if (urls.length === 0) {
+                wrap.innerHTML = '';
+                wrap.classList.add('hidden');
+                return;
+            }
+            wrap.classList.remove('hidden');
+            wrap.innerHTML = urls.map((u) => `<img src="${esc(u)}" alt="Gallery preview" onerror="this.style.display='none'" class="h-14 w-20 shrink-0 rounded-lg border border-stone-200 bg-white object-cover shadow-2xs">`).join('');
+        }
+
+        function applySameAsPackageToDest(pkgId) {
+            const p = cachedPackages.find((x) => String(x.id) === String(pkgId));
+            if (!p) return;
+            const imgs = Array.isArray(p.gallery) && p.gallery.length ? p.gallery : (p.image_url ? [p.image_url] : []);
+            document.getElementById('adest-img').value = p.image_url || imgs[0] || '';
+            document.getElementById('adest-gallery').value = imgs.join('\n');
+            updateSingleThumb('adest-img', 'adest-img-preview');
+            updateGalleryThumbs('adest-gallery', 'adest-gallery-preview');
+            window.TravelerToast(`Copied images from "${p.title}"!`, 'success');
+        }
+
+        function applySameAsDestToPkg() {
+            const destId = document.getElementById('apkg-dest')?.value;
+            const d = cachedDestinations.find((x) => String(x.id) === String(destId));
+            if (!d) {
+                window.TravelerToast('Please select a destination first.', 'error');
+                return;
+            }
+            const imgs = Array.isArray(d.gallery) && d.gallery.length ? d.gallery : (d.image_url ? [d.image_url] : []);
+            document.getElementById('apkg-img').value = d.image_url || imgs[0] || '';
+            document.getElementById('apkg-gallery').value = imgs.join('\n');
+            updateSingleThumb('apkg-img', 'apkg-img-preview');
+            updateGalleryThumbs('apkg-gallery', 'apkg-gallery-preview');
+            window.TravelerToast(`Copied images from "${d.name}"!`, 'success');
+        }
+
+        function applySameAsPkgToEvent() {
+            const pkgId = document.getElementById('ev-package-id')?.value;
+            const p = cachedPackages.find((x) => String(x.id) === String(pkgId));
+            if (!p || !p.image_url) {
+                window.TravelerToast('Selected package has no cover image.', 'error');
+                return;
+            }
+            document.getElementById('ev-cover').value = p.image_url;
+            updateSingleThumb('ev-cover', 'ev-cover-preview');
+            window.TravelerToast(`Copied cover image from "${p.title}"!`, 'success');
         }
 
         async function uploadImageFile(file, folder) {
