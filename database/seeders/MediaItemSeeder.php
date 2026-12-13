@@ -63,6 +63,36 @@ class MediaItemSeeder extends Seeder
                 'show_on_frontend' => true,
                 'uploaded_by' => $admin?->id,
             ],
+            [
+                'title' => "Saint Martin's Coral Island",
+                'type' => 'image',
+                'url' => '/images/tours/saint-martin.jpg',
+                'file_name' => 'saint-martin.jpg',
+                'mime_type' => 'image/jpeg',
+                'file_size' => 461581,
+                'show_on_frontend' => true,
+                'uploaded_by' => $admin?->id,
+            ],
+            [
+                'title' => 'Bholaganj Sada Pathor, Sylhet',
+                'type' => 'image',
+                'url' => '/images/tours/sylhet-sadapathor.jpg',
+                'file_name' => 'sylhet-sadapathor.jpg',
+                'mime_type' => 'image/jpeg',
+                'file_size' => 778230,
+                'show_on_frontend' => true,
+                'uploaded_by' => $admin?->id,
+            ],
+            [
+                'title' => "Himchari Hills, Cox's Bazar",
+                'type' => 'image',
+                'url' => '/images/tours/himchari.jpg',
+                'file_name' => 'himchari.jpg',
+                'mime_type' => 'image/jpeg',
+                'file_size' => 122579,
+                'show_on_frontend' => true,
+                'uploaded_by' => $admin?->id,
+            ],
         ];
 
         foreach ($items as $item) {

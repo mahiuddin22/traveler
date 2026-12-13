@@ -20,8 +20,8 @@ class DestinationSeeder extends Seeder
                 'image_url' => '/images/tours/sajek-rangamati.jpg',
                 'gallery' => [
                     '/images/tours/sajek-rangamati.jpg',
+                    '/images/tours/sajek-helipad.jpg',
                     '/images/tours/rangamati-lake.jpg',
-                    '/images/tours/bandarban.jpg',
                 ],
                 'is_featured' => true,
             ],
@@ -36,6 +36,9 @@ class DestinationSeeder extends Seeder
                 'gallery' => [
                     '/images/tours/coxs-bazar.jpg',
                     '/images/tours/coxs-inani.jpg',
+                    '/images/tours/coxs-sunset.jpg',
+                    '/images/tours/himchari.jpg',
+                    '/images/tours/saint-martin.jpg',
                 ],
                 'is_featured' => true,
             ],
@@ -50,6 +53,7 @@ class DestinationSeeder extends Seeder
                 'gallery' => [
                     '/images/tours/sylhet.jpg',
                     '/images/tours/sylhet-tea.jpg',
+                    '/images/tours/sylhet-sadapathor.jpg',
                 ],
                 'is_featured' => true,
             ],
@@ -64,6 +68,7 @@ class DestinationSeeder extends Seeder
                 'gallery' => [
                     '/images/tours/bandarban.jpg',
                     '/images/tours/bandarban-lake.jpg',
+                    '/images/tours/bandarban-golden.jpg',
                 ],
                 'is_featured' => false,
             ],

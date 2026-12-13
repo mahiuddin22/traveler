@@ -752,157 +752,219 @@
                 </div>
             </div>
 
-            {{-- TAB 15: SITE SETTINGS & TEMPLATE SWITCHER --}}
+            {{-- TAB 15: SITE SETTINGS (ORGANIZED INTO SUB-TABS) --}}
             <div id="tab-settings" class="admin-tab hidden rounded-2xl bg-white p-6 shadow-xs">
-                <form id="admin-site-form" class="grid gap-4 text-xs sm:grid-cols-2">
-                    <div>
-                        <label data-i18n="lbl_site_template" class="font-medium">Website Template / Theme</label>
-                        <select id="set-template" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2">
-                            <option value="emerald-editorial">Emerald Editorial (Luxury Nature)</option>
-                            <option value="royal-sapphire">Royal Sapphire (Oceanic Classic)</option>
-                            <option value="sunset-terracotta">Sunset Terracotta (Warm Resort)</option>
-                            <option value="midnight-luxury">Midnight Luxury (Gold &amp; Slate)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label data-i18n="lbl_default_lang" class="font-medium">Default Language (Bangla / English)</label>
-                        <select id="set-default-locale" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2">
-                            <option value="en">English (EN)</option>
-                            <option value="bn">বাংলা (BN)</option>
-                        </select>
-                    </div>
-                    <div><label data-i18n="lbl_site_name" class="font-medium">Site Name</label><input id="set-site-name" type="text" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
-                    <div class="sm:col-span-2 grid gap-4 rounded-2xl border border-stone-200 bg-stone-50 p-4 sm:grid-cols-12 sm:items-center">
-                        <div class="sm:col-span-2 flex justify-center">
-                            <img id="set-site-logo-preview" src="/images/default-avatar.svg" alt="Logo preview" class="h-14 w-14 rounded-xl border border-stone-200 bg-white object-contain">
+                <div class="mb-5 flex flex-wrap items-center gap-2 border-b border-stone-200 pb-3 text-xs font-semibold">
+                    <button type="button" data-settings-tab="general" onclick="switchSettingsSubtab('general')" class="settings-subtab-btn rounded-xl bg-slate-900 px-3.5 py-2 text-white transition">🏢 General &amp; Branding</button>
+                    <button type="button" data-settings-tab="frontend" onclick="switchSettingsSubtab('frontend')" class="settings-subtab-btn rounded-xl bg-stone-100 px-3.5 py-2 text-slate-600 transition hover:bg-stone-200">🌐 Frontend Theme</button>
+                    <button type="button" data-settings-tab="admin" onclick="switchSettingsSubtab('admin')" class="settings-subtab-btn rounded-xl bg-stone-100 px-3.5 py-2 text-slate-600 transition hover:bg-stone-200">🛡️ Admin Theme</button>
+                    <button type="button" data-settings-tab="policy" onclick="switchSettingsSubtab('policy')" class="settings-subtab-btn rounded-xl bg-stone-100 px-3.5 py-2 text-slate-600 transition hover:bg-stone-200">📜 Policy &amp; Legal</button>
+                    <button type="button" data-settings-tab="integrations" onclick="switchSettingsSubtab('integrations')" class="settings-subtab-btn rounded-xl bg-stone-100 px-3.5 py-2 text-slate-600 transition hover:bg-stone-200">💳 Payment &amp; Google (.env)</button>
+                </div>
+
+                <form id="admin-site-form" class="space-y-5 text-xs">
+                    {{-- SUB-TAB 1: GENERAL & BRANDING --}}
+                    <div id="settings-panel-general" class="settings-subtab-panel grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label data-i18n="lbl_site_template" class="font-medium">Website Template / Theme</label>
+                            <select id="set-template" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2">
+                                <option value="emerald-editorial">Emerald Editorial (Luxury Nature)</option>
+                                <option value="royal-sapphire">Royal Sapphire (Oceanic Classic)</option>
+                                <option value="sunset-terracotta">Sunset Terracotta (Warm Resort)</option>
+                                <option value="midnight-luxury">Midnight Luxury (Gold &amp; Slate)</option>
+                            </select>
                         </div>
-                        <div class="sm:col-span-10">
-                            <div class="flex items-center justify-between gap-2">
-                                <label data-i18n="lbl_logo_opt_url" class="font-semibold text-slate-800">Site Logo (Select from Media Gallery or URL)</label>
-                                <span class="text-[10px] font-medium text-emerald-700">120×120 px (1:1) or 200×60 px</span>
+                        <div>
+                            <label data-i18n="lbl_default_lang" class="font-medium">Default Language (Bangla / English)</label>
+                            <select id="set-default-locale" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2">
+                                <option value="en">English (EN)</option>
+                                <option value="bn">বাংলা (BN)</option>
+                            </select>
+                        </div>
+                        <div><label data-i18n="lbl_site_name" class="font-medium">Site Name</label><input id="set-site-name" type="text" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
+                        <div><label data-i18n="lbl_currency" class="font-medium">Currency Symbol</label><input id="set-currency" type="text" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
+                        <div class="sm:col-span-2 grid gap-4 rounded-2xl border border-stone-200 bg-stone-50 p-4 sm:grid-cols-12 sm:items-center">
+                            <div class="sm:col-span-2 flex justify-center">
+                                <img id="set-site-logo-preview" src="/images/default-avatar.svg" alt="Logo preview" class="h-14 w-14 rounded-xl border border-stone-200 bg-white object-contain">
                             </div>
-                            <div class="mt-1.5 flex items-center gap-2">
-                                <input id="set-site-logo" type="text" placeholder="https://... or select from Media Gallery" oninput="document.getElementById('set-site-logo-preview').src = this.value.trim() || '/images/default-avatar.svg'" class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2">
-                                <button type="button" onclick="openMediaTray({ targetId: 'set-site-logo', previewId: 'set-site-logo-preview', type: 'image' })" class="shrink-0 rounded-xl bg-emerald-600 px-3.5 py-2 text-[11px] font-semibold text-white hover:bg-emerald-700" title="Pick from Gallery">Select from Gallery</button>
+                            <div class="sm:col-span-10">
+                                <div class="flex items-center justify-between gap-2">
+                                    <label data-i18n="lbl_logo_opt_url" class="font-semibold text-slate-800">Site Logo (Select from Media Gallery or URL)</label>
+                                    <span class="text-[10px] font-medium text-emerald-700">120×120 px (1:1) or 200×60 px</span>
+                                </div>
+                                <div class="mt-1.5 flex items-center gap-2">
+                                    <input id="set-site-logo" type="text" placeholder="https://... or select from Media Gallery" oninput="document.getElementById('set-site-logo-preview').src = this.value.trim() || '/images/default-avatar.svg'" class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2">
+                                    <button type="button" onclick="openMediaTray({ targetId: 'set-site-logo', previewId: 'set-site-logo-preview', type: 'image' })" class="shrink-0 rounded-xl bg-emerald-600 px-3.5 py-2 text-[11px] font-semibold text-white hover:bg-emerald-700" title="Pick from Gallery">Select from Gallery</button>
+                                </div>
+                                <p class="mt-1.5 text-[11px] text-slate-500">Logo Suggestion: <strong>120×120 px</strong> (1:1 square) or <strong>200×60 px</strong> (horizontal), transparent <strong>PNG / SVG / WEBP</strong>. Upload images in Media Gallery first.</p>
                             </div>
-                            <p class="mt-1.5 text-[11px] text-slate-500">Logo Suggestion: <strong>120×120 px</strong> (1:1 square) or <strong>200×60 px</strong> (horizontal), transparent <strong>PNG / SVG / WEBP</strong>. Upload images in Media Gallery first.</p>
+                        </div>
+                        <div class="sm:col-span-2"><label data-i18n="lbl_site_tagline" class="font-medium">Site Tagline</label><input id="set-site-tagline" type="text" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
+                        <div><label data-i18n="lbl_contact_email" class="font-medium">Contact Email</label><input id="set-contact-email" type="email" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
+                        <div><label data-i18n="lbl_contact_phone" class="font-medium">Contact Phone</label><input id="set-contact-phone" type="text" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
+                        <div><label data-i18n="lbl_whatsapp" class="font-medium">WhatsApp Number</label><input id="set-whatsapp" type="text" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
+                        <div><label data-i18n="lbl_office_address" class="font-medium">Office Address</label><input id="set-address" type="text" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
+                        <div class="sm:col-span-2"><label data-i18n="lbl_footer_about" class="font-medium">Footer About Text</label><textarea id="set-footer-about" rows="2" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></textarea></div>
+                    </div>
+
+                    {{-- SUB-TAB 2: FRONTEND THEME --}}
+                    <div id="settings-panel-frontend" class="settings-subtab-panel hidden">
+                        <div class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800">🌐 Frontend Theme &amp; Quick Presets (Real-Time Preview)</h4>
+                                <div class="flex flex-wrap gap-1.5 text-[11px]">
+                                    <button type="button" onclick="applyFrontPreset('#059669','#fafaf9','#ffffff','#1e293b')" class="rounded-lg border border-emerald-300 bg-white px-2.5 py-1 font-semibold text-emerald-800 hover:bg-emerald-50">Emerald Ivory</button>
+                                    <button type="button" onclick="applyFrontPreset('#0284c7','#f8fafc','#ffffff','#0f172a')" class="rounded-lg border border-sky-300 bg-white px-2.5 py-1 font-semibold text-sky-800 hover:bg-sky-50">Oceanic Mist</button>
+                                    <button type="button" onclick="applyFrontPreset('#c2410c','#fdf8f3','#fffcf9','#292524')" class="rounded-lg border border-orange-300 bg-white px-2.5 py-1 font-semibold text-orange-800 hover:bg-orange-50">Warm Sand</button>
+                                    <button type="button" onclick="applyFrontPreset('#4f46e5','#f8fafc','#ffffff','#1e1b4b')" class="rounded-lg border border-indigo-300 bg-white px-2.5 py-1 font-semibold text-indigo-800 hover:bg-indigo-50">Royal Indigo</button>
+                                </div>
+                            </div>
+                            <div class="mt-3 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                                <div><label data-i18n="lbl_primary_color" class="font-medium">Primary Color</label><input id="set-front-primary" type="color" oninput="previewFrontTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
+                                <div><label data-i18n="lbl_page_bg" class="font-medium">Page Background</label><input id="set-front-bg" type="color" oninput="previewFrontTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
+                                <div><label data-i18n="lbl_header_color" class="font-medium">Header Color</label><input id="set-front-header" type="color" oninput="previewFrontTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
+                                <div><label data-i18n="lbl_text_color" class="font-medium">Text Color</label><input id="set-front-text" type="color" oninput="previewFrontTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
+                                <div>
+                                    <label data-i18n="lbl_font_family" class="font-medium">Font Family</label>
+                                    <select id="set-front-font" onchange="previewFrontTheme()" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-2.5 py-2">
+                                        <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
+                                        <option value="Cormorant Garamond">Cormorant Garamond</option>
+                                        <option value="Hind Siliguri">Hind Siliguri</option>
+                                        <option value="Inter">Inter</option>
+                                        <option value="Georgia">Georgia</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <div class="flex items-center justify-between">
+                                        <label data-i18n="lbl_font_size" class="font-medium">Font Size (px)</label>
+                                        <span id="set-front-font-size-val" class="font-mono text-[11px] font-bold text-emerald-700">16 px</span>
+                                    </div>
+                                    <input id="set-front-font-size" type="range" min="12" max="22" step="1" value="16" oninput="previewFrontTheme()" class="mt-2.5 w-full accent-emerald-600">
+                                </div>
+                            </div>
+                            <div id="front-live-preview" class="mt-3 overflow-hidden rounded-xl border border-stone-200 shadow-2xs transition-all">
+                                <div id="flp-header" class="flex items-center justify-between border-b border-stone-200/70 px-4 py-2">
+                                    <span class="font-bold">Frontend Live Preview</span>
+                                    <span id="flp-btn" class="rounded-lg px-3 py-1 text-[11px] font-semibold text-white">Explore Tours</span>
+                                </div>
+                                <div id="flp-body" class="p-3">
+                                    <p id="flp-text" style="font-size: 16px;">Previewing your frontend colors, font family, and text size in real time. Click <strong>Save Site Settings</strong> to apply permanently.</p>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    {{-- Separate Frontend Theme & Colors + Quick Presets + Live Preview --}}
-                    <div class="sm:col-span-2 rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800">🌐 Frontend Theme &amp; Quick Presets (Real-Time Preview)</h4>
-                            <div class="flex flex-wrap gap-1.5 text-[11px]">
-                                <button type="button" onclick="applyFrontPreset('#059669','#fafaf9','#ffffff','#1e293b')" class="rounded-lg border border-emerald-300 bg-white px-2.5 py-1 font-semibold text-emerald-800 hover:bg-emerald-50">Emerald Ivory</button>
-                                <button type="button" onclick="applyFrontPreset('#0284c7','#f8fafc','#ffffff','#0f172a')" class="rounded-lg border border-sky-300 bg-white px-2.5 py-1 font-semibold text-sky-800 hover:bg-sky-50">Oceanic Mist</button>
-                                <button type="button" onclick="applyFrontPreset('#c2410c','#fdf8f3','#fffcf9','#292524')" class="rounded-lg border border-orange-300 bg-white px-2.5 py-1 font-semibold text-orange-800 hover:bg-orange-50">Warm Sand</button>
-                                <button type="button" onclick="applyFrontPreset('#4f46e5','#f8fafc','#ffffff','#1e1b4b')" class="rounded-lg border border-indigo-300 bg-white px-2.5 py-1 font-semibold text-indigo-800 hover:bg-indigo-50">Royal Indigo</button>
-                            </div>
-                        </div>
-                        <div class="mt-3 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
-                            <div><label data-i18n="lbl_primary_color" class="font-medium">Primary Color</label><input id="set-front-primary" type="color" oninput="previewFrontTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
-                            <div><label data-i18n="lbl_page_bg" class="font-medium">Page Background</label><input id="set-front-bg" type="color" oninput="previewFrontTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
-                            <div><label data-i18n="lbl_header_color" class="font-medium">Header Color</label><input id="set-front-header" type="color" oninput="previewFrontTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
-                            <div><label data-i18n="lbl_text_color" class="font-medium">Text Color</label><input id="set-front-text" type="color" oninput="previewFrontTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
-                            <div>
-                                <label data-i18n="lbl_font_family" class="font-medium">Font Family</label>
-                                <select id="set-front-font" onchange="previewFrontTheme()" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-2.5 py-2">
-                                    <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
-                                    <option value="Cormorant Garamond">Cormorant Garamond</option>
-                                    <option value="Hind Siliguri">Hind Siliguri</option>
-                                    <option value="Inter">Inter</option>
-                                    <option value="Georgia">Georgia</option>
-                                </select>
-                            </div>
-                            <div>
-                                <div class="flex items-center justify-between">
-                                    <label data-i18n="lbl_font_size" class="font-medium">Font Size (px)</label>
-                                    <span id="set-front-font-size-val" class="font-mono text-[11px] font-bold text-emerald-700">16 px</span>
+                    {{-- SUB-TAB 3: ADMIN THEME --}}
+                    <div id="settings-panel-admin" class="settings-subtab-panel hidden">
+                        <div class="rounded-2xl border border-slate-300 bg-slate-100 p-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800">🛡️ Admin Panel Theme &amp; Quick Presets (Real-Time Preview)</h4>
+                                <div class="flex flex-wrap gap-1.5 text-[11px]">
+                                    <button type="button" onclick="applyAdminPreset('#020617','#cbd5e1','#f5f5f4','#ffffff','#0f172a')" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-semibold text-slate-900 hover:bg-slate-50">Obsidian</button>
+                                    <button type="button" onclick="applyAdminPreset('#062c22','#d1fae5','#f6faf8','#ffffff','#0f172a')" class="rounded-lg border border-emerald-300 bg-white px-2.5 py-1 font-semibold text-emerald-900 hover:bg-emerald-50">Forest Slate</button>
+                                    <button type="button" onclick="applyAdminPreset('#1e293b','#e2e8f0','#f1f5f9','#ffffff','#0f172a')" class="rounded-lg border border-sky-300 bg-white px-2.5 py-1 font-semibold text-sky-900 hover:bg-sky-50">Nordic Slate</button>
+                                    <button type="button" onclick="applyAdminPreset('#ffffff','#1e293b','#f8fafc','#ffffff','#0f172a')" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1 font-semibold text-stone-800 hover:bg-stone-50">Clean Daylight</button>
                                 </div>
-                                <input id="set-front-font-size" type="range" min="12" max="22" step="1" value="16" oninput="previewFrontTheme()" class="mt-2.5 w-full accent-emerald-600">
                             </div>
-                        </div>
-                        {{-- Frontend Live Preview Card (Unsaved Preview Only) --}}
-                        <div id="front-live-preview" class="mt-3 overflow-hidden rounded-xl border border-stone-200 shadow-2xs transition-all">
-                            <div id="flp-header" class="flex items-center justify-between border-b border-stone-200/70 px-4 py-2">
-                                <span class="font-bold">Frontend Live Preview</span>
-                                <span id="flp-btn" class="rounded-lg px-3 py-1 text-[11px] font-semibold text-white">Explore Tours</span>
-                            </div>
-                            <div id="flp-body" class="p-3">
-                                <p id="flp-text" style="font-size: 16px;">Previewing your frontend colors, font family, and text size in real time. Click <strong>Save Site Settings</strong> to apply permanently.</p>
+                            <div class="mt-3 grid gap-3 sm:grid-cols-3 lg:grid-cols-7">
+                                <div><label data-i18n="lbl_sidebar_bg" class="font-medium">Sidebar BG</label><input id="set-admin-sidebar" type="color" oninput="previewAdminTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
+                                <div><label data-i18n="lbl_sidebar_text" class="font-medium">Sidebar Text</label><input id="set-admin-sidebar-text" type="color" oninput="previewAdminTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
+                                <div><label data-i18n="lbl_workspace_bg" class="font-medium">Workspace BG</label><input id="set-admin-bg" type="color" oninput="previewAdminTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
+                                <div><label data-i18n="lbl_top_header_bg" class="font-medium">Top Header BG</label><input id="set-admin-header" type="color" oninput="previewAdminTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
+                                <div><label data-i18n="lbl_text_color" class="font-medium">Text Color</label><input id="set-admin-text" type="color" oninput="previewAdminTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
+                                <div>
+                                    <label data-i18n="lbl_font_family" class="font-medium">Font Family</label>
+                                    <select id="set-admin-font" onchange="previewAdminTheme()" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-2.5 py-2">
+                                        <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
+                                        <option value="Inter">Inter</option>
+                                        <option value="Hind Siliguri">Hind Siliguri</option>
+                                        <option value="Cormorant Garamond">Cormorant Garamond</option>
+                                        <option value="Georgia">Georgia</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <div class="flex items-center justify-between">
+                                        <label data-i18n="lbl_font_size" class="font-medium">Font Size (px)</label>
+                                        <span id="set-admin-font-size-val" class="font-mono text-[11px] font-bold text-slate-800">17 px</span>
+                                    </div>
+                                    <input id="set-admin-font-size" type="range" min="12" max="20" step="1" value="17" oninput="previewAdminTheme()" class="mt-2.5 w-full accent-slate-800">
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    {{-- Separate Admin Panel Theme & Colors + Quick Presets --}}
-                    <div class="sm:col-span-2 rounded-2xl border border-slate-300 bg-slate-100 p-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800">🛡️ Admin Panel Theme &amp; Quick Presets (Real-Time Preview)</h4>
-                            <div class="flex flex-wrap gap-1.5 text-[11px]">
-                                <button type="button" onclick="applyAdminPreset('#020617','#cbd5e1','#f5f5f4','#ffffff','#0f172a')" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 font-semibold text-slate-900 hover:bg-slate-50">Obsidian</button>
-                                <button type="button" onclick="applyAdminPreset('#062c22','#d1fae5','#f6faf8','#ffffff','#0f172a')" class="rounded-lg border border-emerald-300 bg-white px-2.5 py-1 font-semibold text-emerald-900 hover:bg-emerald-50">Forest Slate</button>
-                                <button type="button" onclick="applyAdminPreset('#1e293b','#e2e8f0','#f1f5f9','#ffffff','#0f172a')" class="rounded-lg border border-sky-300 bg-white px-2.5 py-1 font-semibold text-sky-900 hover:bg-sky-50">Nordic Slate</button>
-                                <button type="button" onclick="applyAdminPreset('#ffffff','#1e293b','#f8fafc','#ffffff','#0f172a')" class="rounded-lg border border-stone-300 bg-white px-2.5 py-1 font-semibold text-stone-800 hover:bg-stone-50">Clean Daylight</button>
-                            </div>
-                        </div>
-                        <div class="mt-3 grid gap-3 sm:grid-cols-3 lg:grid-cols-7">
-                            <div><label data-i18n="lbl_sidebar_bg" class="font-medium">Sidebar BG</label><input id="set-admin-sidebar" type="color" oninput="previewAdminTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
-                            <div><label data-i18n="lbl_sidebar_text" class="font-medium">Sidebar Text</label><input id="set-admin-sidebar-text" type="color" oninput="previewAdminTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
-                            <div><label data-i18n="lbl_workspace_bg" class="font-medium">Workspace BG</label><input id="set-admin-bg" type="color" oninput="previewAdminTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
-                            <div><label data-i18n="lbl_top_header_bg" class="font-medium">Top Header BG</label><input id="set-admin-header" type="color" oninput="previewAdminTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
-                            <div><label data-i18n="lbl_text_color" class="font-medium">Text Color</label><input id="set-admin-text" type="color" oninput="previewAdminTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
-                            <div>
-                                <label data-i18n="lbl_font_family" class="font-medium">Font Family</label>
-                                <select id="set-admin-font" onchange="previewAdminTheme()" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-2.5 py-2">
-                                    <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
-                                    <option value="Inter">Inter</option>
-                                    <option value="Hind Siliguri">Hind Siliguri</option>
-                                    <option value="Cormorant Garamond">Cormorant Garamond</option>
-                                    <option value="Georgia">Georgia</option>
-                                </select>
-                            </div>
-                            <div>
-                                <div class="flex items-center justify-between">
-                                    <label data-i18n="lbl_font_size" class="font-medium">Font Size (px)</label>
-                                    <span id="set-admin-font-size-val" class="font-mono text-[11px] font-bold text-slate-800">17 px</span>
+                    {{-- SUB-TAB 4: POLICY & LEGAL --}}
+                    <div id="settings-panel-policy" class="settings-subtab-panel hidden space-y-4">
+                        <div class="rounded-2xl border border-amber-200 bg-amber-50/50 p-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <h4 data-i18n="pol_title" class="text-xs font-bold uppercase tracking-wider text-amber-900">Paid Booking Cancellation &amp; Refund Policy Rules</h4>
+                                    <p data-i18n="pol_sub" class="text-[11px] text-amber-800">Define how many days before departure a user is eligible for which refund percentage.</p>
                                 </div>
-                                <input id="set-admin-font-size" type="range" min="12" max="20" step="1" value="17" oninput="previewAdminTheme()" class="mt-2.5 w-full accent-slate-800">
+                                <button type="button" onclick="syncPolicyToTerms()" data-i18n="pol_btn_sync" class="rounded-xl bg-amber-700 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-amber-800">Sync Policy to Terms &amp; Conditions</button>
+                            </div>
+                            <div class="mt-3 grid gap-3 sm:grid-cols-5">
+                                <div><label class="font-medium">Tier 1 Days (&ge;)</label><input id="set-cancel-t1-days" type="number" min="1" value="7" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2"></div>
+                                <div><label class="font-medium">Tier 1 Refund %</label><input id="set-cancel-t1-pct" type="number" min="0" max="100" value="90" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2"></div>
+                                <div><label class="font-medium">Tier 2 Days (&ge;)</label><input id="set-cancel-t2-days" type="number" min="1" value="3" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2"></div>
+                                <div><label class="font-medium">Tier 2 Refund %</label><input id="set-cancel-t2-pct" type="number" min="0" max="100" value="50" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2"></div>
+                                <div><label class="font-medium">Under Tier 2 %</label><input id="set-cancel-t3-pct" type="number" min="0" max="100" value="0" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2"></div>
                             </div>
                         </div>
+                        <div>
+                            <label data-i18n="lbl_privacy_policy" class="font-medium">Privacy Policy Content</label>
+                            <textarea id="set-privacy-policy" rows="4" class="rich-editor mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></textarea>
+                        </div>
+                        <div>
+                            <label data-i18n="lbl_terms_conditions" class="font-medium">Terms &amp; Conditions Content</label>
+                            <textarea id="set-terms-conditions" rows="4" class="rich-editor mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></textarea>
+                        </div>
                     </div>
-                    <div class="sm:col-span-2"><label data-i18n="lbl_site_tagline" class="font-medium">Site Tagline</label><input id="set-site-tagline" type="text" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
-                    <div><label data-i18n="lbl_contact_email" class="font-medium">Contact Email</label><input id="set-contact-email" type="email" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
-                    <div><label data-i18n="lbl_contact_phone" class="font-medium">Contact Phone</label><input id="set-contact-phone" type="text" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
-                    <div><label data-i18n="lbl_whatsapp" class="font-medium">WhatsApp Number</label><input id="set-whatsapp" type="text" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
-                    <div><label data-i18n="lbl_currency" class="font-medium">Currency Symbol</label><input id="set-currency" type="text" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
-                    <div class="sm:col-span-2"><label data-i18n="lbl_office_address" class="font-medium">Office Address</label><input id="set-address" type="text" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
-                    <div class="sm:col-span-2"><label data-i18n="lbl_footer_about" class="font-medium">Footer About Text</label><textarea id="set-footer-about" rows="2" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></textarea></div>
-                    <div class="sm:col-span-2">
-                        <label data-i18n="lbl_privacy_policy" class="font-medium">Privacy Policy Content</label>
-                        <textarea id="set-privacy-policy" rows="4" class="rich-editor mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></textarea>
-                    </div>
-                    <div class="sm:col-span-2 rounded-2xl border border-amber-200 bg-amber-50/50 p-4">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
+
+                    {{-- SUB-TAB 5: PAYMENT & GOOGLE INTEGRATIONS (.ENV) --}}
+                    <div id="settings-panel-integrations" class="settings-subtab-panel hidden grid gap-5 lg:grid-cols-2">
+                        <div class="rounded-2xl border border-sky-200 bg-sky-50/40 p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-sky-900">💳 SSLCommerz Gateway (.env)</h4>
+                                    <p class="text-[11px] text-sky-700">Changes here update your <code class="font-mono">.env</code> file directly.</p>
+                                </div>
+                                <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-sky-200 bg-white px-3 py-1.5 font-semibold text-sky-900">
+                                    <input id="set-ssl-sandbox" type="checkbox" class="h-4 w-4 accent-sky-600">
+                                    <span>Sandbox (Test Mode)</span>
+                                </label>
+                            </div>
                             <div>
-                                <h4 data-i18n="pol_title" class="text-xs font-bold uppercase tracking-wider text-amber-900">Paid Booking Cancellation &amp; Refund Policy Rules</h4>
-                                <p data-i18n="pol_sub" class="text-[11px] text-amber-800">Define how many days before departure a user is eligible for which refund percentage.</p>
+                                <label class="font-medium text-slate-700">SSLCOMMERZ_STORE_ID</label>
+                                <input id="set-ssl-store-id" type="text" placeholder="Your SSLCommerz Store ID" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 font-mono">
                             </div>
-                            <button type="button" onclick="syncPolicyToTerms()" data-i18n="pol_btn_sync" class="rounded-xl bg-amber-700 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-amber-800">Sync Policy to Terms &amp; Conditions</button>
+                            <div>
+                                <label class="font-medium text-slate-700">SSLCOMMERZ_STORE_PASSWORD</label>
+                                <input id="set-ssl-store-password" type="password" autocomplete="new-password" placeholder="Your SSLCommerz Store Password" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 font-mono">
+                            </div>
                         </div>
-                        <div class="mt-3 grid gap-3 sm:grid-cols-5">
-                            <div><label class="font-medium">Tier 1 Days (&ge;)</label><input id="set-cancel-t1-days" type="number" min="1" value="7" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2"></div>
-                            <div><label class="font-medium">Tier 1 Refund %</label><input id="set-cancel-t1-pct" type="number" min="0" max="100" value="90" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2"></div>
-                            <div><label class="font-medium">Tier 2 Days (&ge;)</label><input id="set-cancel-t2-days" type="number" min="1" value="3" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2"></div>
-                            <div><label class="font-medium">Tier 2 Refund %</label><input id="set-cancel-t2-pct" type="number" min="0" max="100" value="50" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2"></div>
-                            <div><label class="font-medium">Under Tier 2 %</label><input id="set-cancel-t3-pct" type="number" min="0" max="100" value="0" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2"></div>
+
+                        <div class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-900">🔐 Google Login — Tourists Only (.env)</h4>
+                                <p class="text-[11px] text-emerald-700">Update Google OAuth Client ID, Secret &amp; Redirect URI in <code class="font-mono">.env</code>.</p>
+                            </div>
+                            <div>
+                                <label class="font-medium text-slate-700">GOOGLE_CLIENT_ID</label>
+                                <input id="set-google-client-id" type="text" placeholder="...apps.googleusercontent.com" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 font-mono">
+                            </div>
+                            <div>
+                                <label class="font-medium text-slate-700">GOOGLE_CLIENT_SECRET</label>
+                                <input id="set-google-client-secret" type="password" autocomplete="new-password" placeholder="GOCSPX-..." class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 font-mono">
+                            </div>
+                            <div>
+                                <label class="font-medium text-slate-700">GOOGLE_REDIRECT_URI</label>
+                                <input id="set-google-redirect-uri" type="text" placeholder="http://traveler.test/auth/google/callback" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 font-mono">
+                            </div>
                         </div>
                     </div>
-                    <div class="sm:col-span-2">
-                        <label data-i18n="lbl_terms_conditions" class="font-medium">Terms &amp; Conditions Content</label>
-                        <textarea id="set-terms-conditions" rows="4" class="rich-editor mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></textarea>
-                    </div>
-                    <div class="sm:col-span-2">
+
+                    <div class="border-t border-stone-200 pt-4">
                         <p id="site-settings-feedback" class="mb-2 hidden text-xs font-semibold text-emerald-700"></p>
                         <button type="submit" data-i18n="btn_save_settings" class="rounded-xl bg-slate-900 px-6 py-2.5 text-xs font-semibold text-white hover:bg-emerald-700">Save Site Settings</button>
                     </div>
@@ -1643,6 +1705,12 @@
             document.getElementById('sec-show-newsletter').checked = (s.sec_show_newsletter ?? '1') === '1';
             document.getElementById('sec-show-faq').checked = (s.sec_show_faq ?? '1') === '1';
             document.getElementById('sec-show-contact').checked = (s.sec_show_contact ?? '1') === '1';
+            document.getElementById('set-ssl-sandbox').checked = (s.sslcommerz_sandbox ?? '1') === '1';
+            document.getElementById('set-ssl-store-id').value = s.sslcommerz_store_id || '';
+            document.getElementById('set-ssl-store-password').value = s.sslcommerz_store_password || '';
+            document.getElementById('set-google-client-id').value = s.google_client_id || '';
+            document.getElementById('set-google-client-secret').value = s.google_client_secret || '';
+            document.getElementById('set-google-redirect-uri').value = s.google_redirect_uri || '';
             window.syncRichEditors?.();
             previewFrontTheme();
         }
@@ -2416,7 +2484,13 @@
                 admin_text_color: adminText,
                 admin_font_family: adminFont,
                 admin_font_size: adminFontSize,
-            }, 'Site settings, Frontend & Admin themes updated!');
+                sslcommerz_sandbox: document.getElementById('set-ssl-sandbox').checked ? '1' : '0',
+                sslcommerz_store_id: document.getElementById('set-ssl-store-id').value.trim(),
+                sslcommerz_store_password: document.getElementById('set-ssl-store-password').value.trim(),
+                google_client_id: document.getElementById('set-google-client-id').value.trim(),
+                google_client_secret: document.getElementById('set-google-client-secret').value.trim(),
+                google_redirect_uri: document.getElementById('set-google-redirect-uri').value.trim(),
+            }, 'Site settings, .env integrations & themes updated!');
             if (r.ok) {
                 document.documentElement.dataset.theme = theme;
                 document.documentElement.style.fontSize = adminFontSize + 'px';
@@ -2433,6 +2507,18 @@
             fb.className = 'mb-2 text-xs font-semibold ' + (r.ok ? 'text-emerald-700' : 'text-rose-600');
             fb.classList.remove('hidden');
         });
+
+        function switchSettingsSubtab(name) {
+            document.querySelectorAll('.settings-subtab-panel').forEach((p) => p.classList.add('hidden'));
+            document.getElementById('settings-panel-' + name)?.classList.remove('hidden');
+            document.querySelectorAll('.settings-subtab-btn').forEach((btn) => {
+                const active = btn.getAttribute('data-settings-tab') === name;
+                btn.classList.toggle('bg-slate-900', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('bg-stone-100', !active);
+                btn.classList.toggle('text-slate-600', !active);
+            });
+        }
 
         function initRichEditors() {
             const editors = [];

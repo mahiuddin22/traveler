@@ -7,7 +7,7 @@ use App\Models\ActivityLog;
 use App\Models\Booking;
 use App\Models\PreBooking;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
+use Sslcommerz\Laravel\Facades\SSLCOMMERZ;
 
 class SslCommerzController extends Controller
 {
@@ -29,39 +29,37 @@ class SslCommerzController extends Controller
             : ($record->booking_code ?: 'TRV-' . $record->id) . '-' . time();
         $title = $record->package?->title ?? 'Traveler Tour';
 
-        $storeId = config('services.sslcommerz.store_id');
-        $storePass = config('services.sslcommerz.store_password');
-        $isSandbox = filter_var(config('services.sslcommerz.sandbox', true), FILTER_VALIDATE_BOOLEAN);
+        $storeId = config('sslcommerz.store_id');
+        $storePass = config('sslcommerz.store_password');
 
         if ($storeId && $storePass) {
-            $endpoint = $isSandbox
-                ? 'https://sandbox.sslcommerz.com/gwprocess/v4/api.php'
-                : 'https://securepay.sslcommerz.com/gwprocess/v4/api.php';
+            try {
+                $response = SSLCOMMERZ::initiate([
+                    'total_amount' => max(10, $amount),
+                    'currency' => config('sslcommerz.currency', 'BDT'),
+                    'tran_id' => $tranId,
+                    'success_url' => route('sslcommerz.success', ['type' => $type, 'id' => $record->id]),
+                    'fail_url' => route('sslcommerz.fail', ['type' => $type, 'id' => $record->id]),
+                    'cancel_url' => route('sslcommerz.cancel', ['type' => $type, 'id' => $record->id]),
+                    'cus_name' => $record->traveler_name,
+                    'cus_email' => $record->traveler_email ?: 'guest@traveler.test',
+                    'cus_phone' => $record->traveler_phone ?: '01700000000',
+                    'cus_add1' => 'Dhaka, Bangladesh',
+                    'cus_city' => 'Dhaka',
+                    'cus_postcode' => '1000',
+                    'cus_country' => 'Bangladesh',
+                    'shipping_method' => 'NO',
+                    'num_of_item' => max(1, (int) $record->travelers_count),
+                    'product_name' => $title,
+                    'product_category' => 'Tourism',
+                    'product_profile' => 'non-physical-goods',
+                ]);
 
-            $response = Http::asForm()->timeout(15)->post($endpoint, [
-                'store_id' => $storeId,
-                'store_passwd' => $storePass,
-                'total_amount' => max(10, $amount),
-                'currency' => 'BDT',
-                'tran_id' => $tranId,
-                'success_url' => route('sslcommerz.success', ['type' => $type, 'id' => $record->id]),
-                'fail_url' => route('sslcommerz.fail', ['type' => $type, 'id' => $record->id]),
-                'cancel_url' => route('sslcommerz.cancel', ['type' => $type, 'id' => $record->id]),
-                'cus_name' => $record->traveler_name,
-                'cus_email' => $record->traveler_email ?: 'guest@traveler.test',
-                'cus_phone' => $record->traveler_phone ?: '01700000000',
-                'cus_add1' => 'Dhaka, Bangladesh',
-                'cus_city' => 'Dhaka',
-                'cus_country' => 'Bangladesh',
-                'shipping_method' => 'NO',
-                'product_name' => $title,
-                'product_category' => 'Tourism',
-                'product_profile' => 'non-physical-goods',
-            ]);
-
-            $json = $response->json();
-            if ($response->successful() && ! empty($json['GatewayPageURL'])) {
-                return redirect()->away($json['GatewayPageURL']);
+                if (! empty($response->gatewayPageURL)) {
+                    return redirect()->away($response->gatewayPageURL);
+                }
+            } catch (\Throwable $e) {
+                report($e);
             }
         }
 

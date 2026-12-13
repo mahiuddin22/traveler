@@ -430,24 +430,6 @@
                 const fb = document.getElementById('pb-feedback');
                 const count = parseInt(document.getElementById('pb-travelers').value || '1', 10);
                 const paymentMethod = document.querySelector('input[name="pb_payment_method"]:checked')?.value || 'cash';
-                const estTotal = Math.round(PKG_PRICE * count);
-
-                const confirmed = await window.TravelerConfirmBooking({
-                    badge: 'Priority Pre-Booking',
-                    title: 'Confirm Priority Pre-Booking',
-                    itemName: @js($package->title),
-                    traveler: document.getElementById('pb-name').value.trim(),
-                    date: document.getElementById('pb-date').value || 'Next Available Batch',
-                    guests: count + ' person(s)',
-                    paymentLabel: paymentMethod === 'sslcommerz' ? 'SSLCommerz (Online)' : 'Pay Cash',
-                    totalLabel: 'Estimated Total',
-                    totalText: '৳' + estTotal.toLocaleString(),
-                    note: paymentMethod === 'sslcommerz'
-                        ? 'You will be redirected to SSLCommerz to complete your pre-booking payment.'
-                        : 'Your priority seat will be reserved. Pay cash when the batch is confirmed.',
-                    confirmText: paymentMethod === 'sslcommerz' ? 'Proceed to Payment' : 'Confirm Pre-Booking',
-                });
-                if (!confirmed) return;
 
                 const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
                 const tk = window.TravelerAuth?.getToken();

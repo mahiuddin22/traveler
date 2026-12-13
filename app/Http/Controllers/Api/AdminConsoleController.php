@@ -650,7 +650,14 @@ class AdminConsoleController extends Controller
 
     public function settings(): JsonResponse
     {
-        return $this->success(SiteSetting::getMap(), 'Site settings fetched.');
+        return $this->success(array_merge(SiteSetting::getMap(), [
+            'sslcommerz_sandbox' => filter_var(env('SSLCOMMERZ_SANDBOX', true), FILTER_VALIDATE_BOOLEAN) ? '1' : '0',
+            'sslcommerz_store_id' => (string) env('SSLCOMMERZ_STORE_ID', ''),
+            'sslcommerz_store_password' => (string) env('SSLCOMMERZ_STORE_PASSWORD', ''),
+            'google_client_id' => (string) env('GOOGLE_CLIENT_ID', ''),
+            'google_client_secret' => (string) env('GOOGLE_CLIENT_SECRET', ''),
+            'google_redirect_uri' => (string) env('GOOGLE_REDIRECT_URI', ''),
+        ]), 'Site settings fetched.');
     }
 
     public function updateSettings(Request $request): JsonResponse
@@ -658,10 +665,73 @@ class AdminConsoleController extends Controller
         $allowedKeys = array_keys(SiteSetting::defaults());
         $payload = $request->only($allowedKeys);
 
-        SiteSetting::setMany($payload);
-        ActivityLog::record('admin.settings_updated', 'Updated site, banner, or airplane animation settings.', $request->user());
+        if ($payload !== []) {
+            SiteSetting::setMany($payload);
+        }
 
-        return $this->success(SiteSetting::getMap(), 'Settings saved successfully.');
+        $envUpdates = [];
+        if ($request->has('sslcommerz_sandbox')) {
+            $envUpdates['SSLCOMMERZ_SANDBOX'] = filter_var($request->input('sslcommerz_sandbox'), FILTER_VALIDATE_BOOLEAN) ? 'true' : 'false';
+        }
+        if ($request->has('sslcommerz_store_id')) {
+            $envUpdates['SSLCOMMERZ_STORE_ID'] = (string) $request->input('sslcommerz_store_id', '');
+        }
+        if ($request->has('sslcommerz_store_password')) {
+            $envUpdates['SSLCOMMERZ_STORE_PASSWORD'] = (string) $request->input('sslcommerz_store_password', '');
+        }
+        if ($request->has('google_client_id')) {
+            $envUpdates['GOOGLE_CLIENT_ID'] = (string) $request->input('google_client_id', '');
+        }
+        if ($request->has('google_client_secret')) {
+            $envUpdates['GOOGLE_CLIENT_SECRET'] = (string) $request->input('google_client_secret', '');
+        }
+        if ($request->has('google_redirect_uri')) {
+            $envUpdates['GOOGLE_REDIRECT_URI'] = (string) $request->input('google_redirect_uri', '');
+        }
+
+        if ($envUpdates !== []) {
+            $this->writeEnvValues($envUpdates);
+        }
+
+        ActivityLog::record('admin.settings_updated', 'Updated site, payment, or integration settings.', $request->user());
+
+        return $this->success(array_merge(SiteSetting::getMap(), [
+            'sslcommerz_sandbox' => ($envUpdates['SSLCOMMERZ_SANDBOX'] ?? (filter_var(env('SSLCOMMERZ_SANDBOX', true), FILTER_VALIDATE_BOOLEAN) ? 'true' : 'false')) === 'true' ? '1' : '0',
+            'sslcommerz_store_id' => $envUpdates['SSLCOMMERZ_STORE_ID'] ?? (string) env('SSLCOMMERZ_STORE_ID', ''),
+            'sslcommerz_store_password' => $envUpdates['SSLCOMMERZ_STORE_PASSWORD'] ?? (string) env('SSLCOMMERZ_STORE_PASSWORD', ''),
+            'google_client_id' => $envUpdates['GOOGLE_CLIENT_ID'] ?? (string) env('GOOGLE_CLIENT_ID', ''),
+            'google_client_secret' => $envUpdates['GOOGLE_CLIENT_SECRET'] ?? (string) env('GOOGLE_CLIENT_SECRET', ''),
+            'google_redirect_uri' => $envUpdates['GOOGLE_REDIRECT_URI'] ?? (string) env('GOOGLE_REDIRECT_URI', ''),
+        ]), 'Settings saved successfully.');
+    }
+
+    private function writeEnvValues(array $values): void
+    {
+        $envPath = base_path('.env');
+        if (! is_file($envPath) || ! is_writable($envPath)) {
+            return;
+        }
+
+        $content = (string) file_get_contents($envPath);
+
+        foreach ($values as $key => $rawValue) {
+            $value = trim((string) $rawValue);
+            $needsQuotes = $value !== '' && (str_contains($value, ' ') || str_contains($value, '#') || str_contains($value, '$'));
+            $formatted = $needsQuotes ? '"' . str_replace('"', '\"', $value) . '"' : $value;
+            $line = "{$key}={$formatted}";
+
+            if (preg_match("/^{$key}=.*/m", $content)) {
+                $content = (string) preg_replace("/^{$key}=.*/m", $line, $content, 1);
+            } else {
+                $content = rtrim($content) . PHP_EOL . $line . PHP_EOL;
+            }
+        }
+
+        file_put_contents($envPath, $content);
+
+        if (app()->configurationIsCached()) {
+            \Illuminate\Support\Facades\Artisan::call('config:clear');
+        }
     }
 
     public function uploadLogo(Request $request): JsonResponse

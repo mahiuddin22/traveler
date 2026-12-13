@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "cda2add6397422fb1a2eb5b9207f1575",
+    "content-hash": "8474b76c5f50ea19197a95e909feb97a",
     "packages": [
         {
             "name": "brick/math",
@@ -3273,6 +3273,73 @@
                 "source": "https://github.com/ramsey/uuid/tree/4.10.0"
             },
             "time": "2026-11-14T23:23:20+00:00"
+        },
+        {
+            "name": "sslcommerz/laravel",
+            "version": "v1.1.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/bdmotaleb/sslcommerz.git",
+                "reference": "0261853cf375072d54da87747260b5ffbc0e01e1"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/bdmotaleb/sslcommerz/zipball/0261853cf375072d54da87747260b5ffbc0e01e1",
+                "reference": "0261853cf375072d54da87747260b5ffbc0e01e1",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/events": "^10.0|^11.0|^12.0|^13.0",
+                "illuminate/http": "^10.0|^11.0|^12.0|^13.0",
+                "illuminate/log": "^10.0|^11.0|^12.0|^13.0",
+                "illuminate/support": "^10.0|^11.0|^12.0|^13.0",
+                "php": "^8.1"
+            },
+            "require-dev": {
+                "orchestra/testbench": "^8.0|^9.0|^10.0|^11.0",
+                "phpunit/phpunit": "^10.0|^11.0"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "aliases": {
+                        "SSLCOMMERZ": "Sslcommerz\\Laravel\\Facades\\SSLCOMMERZ"
+                    },
+                    "providers": [
+                        "Sslcommerz\\Laravel\\SslcommerzServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Sslcommerz\\Laravel\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "SSLCOMMERZ",
+                    "email": "developer@sslcommerz.com"
+                }
+            ],
+            "description": "Production-ready Laravel package for SSLCOMMERZ payment gateway integration (API v4)",
+            "homepage": "https://github.com/sslcommerz/SSLCommerz-Laravel",
+            "keywords": [
+                "BDT",
+                "bangladesh",
+                "gateway",
+                "laravel",
+                "payment",
+                "sslcommerz"
+            ],
+            "support": {
+                "issues": "https://github.com/sslcommerz/SSLCommerz-Laravel/issues",
+                "source": "https://github.com/sslcommerz/SSLCommerz-Laravel"
+            },
+            "time": "2026-08-02T05:39:44+00:00"
         },
         {
             "name": "symfony/clock",
