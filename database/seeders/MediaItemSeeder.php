@@ -13,32 +13,38 @@ class MediaItemSeeder extends Seeder
         $admin = User::query()->where('role', User::ROLE_ADMIN)->first();
 
         $items = [
-            ['title' => 'Sajek Morning Clouds', 'file_name' => 'sajek-rangamati.jpg'],
-            ['title' => 'Sajek Helipad & Valley', 'file_name' => 'sajek-helipad.jpg'],
-            ['title' => 'Rangamati Kaptai Hanging Bridge', 'file_name' => 'rangamati-lake.jpg'],
-            ['title' => "Cox's Bazar Sea Beach", 'file_name' => 'coxs-bazar.jpg'],
-            ['title' => "Inani Coral Beach, Cox's Bazar", 'file_name' => 'coxs-inani.jpg'],
-            ['title' => "Cox's Bazar Evening Sunset", 'file_name' => 'coxs-sunset.jpg'],
-            ['title' => "Himchari Hills, Cox's Bazar", 'file_name' => 'himchari.jpg'],
+            ['title' => 'Bandarban Nilgiri Resort', 'file_name' => 'media_1797149531_fnwnt.jpg'],
+            ['title' => 'Bandarban Nilgiri View', 'file_name' => 'media_1797149529_jhtfx.jpg'],
+            ['title' => 'Nilgiri Hills Ridge', 'file_name' => 'media_1797149531_rkpg9.jpg'],
+            ['title' => 'Ratargul Swamp Forest', 'file_name' => 'media_1797149531_0lswc.jpg'],
+            ['title' => "Cox's Bazar Longest Sea Beach", 'file_name' => 'media_1797149530_sjaoi.jpg'],
+            ['title' => "Cox's Bazar Coastline", 'file_name' => 'media_1797149532_uyvch.jpg'],
+            ['title' => 'Bangladesh Scenic Landscape', 'file_name' => 'media_1797149529_gkedu.jpg'],
+            ['title' => 'Sunset Hill Panorama', 'file_name' => 'media_1797149532_kgwyr.jpg'],
+            ['title' => 'Eco Valley Retreat', 'file_name' => 'media_1797148550_p5zwv.jpg'],
+            ['title' => 'Hilltop Horizon', 'file_name' => 'media_1796892900_sokhl.jpg'],
+            ['title' => 'Tropical Coast', 'file_name' => 'media_1797149530_v5ngv.jpg'],
+            ['title' => 'Sajek Helipad & Clouds', 'file_name' => 'sajek-helipad.jpg'],
             ['title' => "Saint Martin's Coral Island", 'file_name' => 'saint-martin.jpg'],
-            ['title' => 'Sylhet Ratargul Swamp Forest', 'file_name' => 'sylhet.jpg'],
-            ['title' => 'Sylhet Lakkatura Tea Garden', 'file_name' => 'sylhet-tea.jpg'],
-            ['title' => 'Bholaganj Sada Pathor, Sylhet', 'file_name' => 'sylhet-sadapathor.jpg'],
-            ['title' => 'Bandarban Nilgiri Peaks', 'file_name' => 'bandarban.jpg'],
-            ['title' => 'Boga Lake, Bandarban', 'file_name' => 'bandarban-lake.jpg'],
-            ['title' => 'Buddha Dhatu Jadi Golden Temple', 'file_name' => 'bandarban-golden.jpg'],
+            ['title' => 'Rangamati Kaptai Lake', 'file_name' => 'rangamati-lake.jpg'],
+            ['title' => 'Sylhet Tea Garden', 'file_name' => 'sylhet-tea.jpg'],
+            ['title' => 'Bholaganj Sada Pathor', 'file_name' => 'sylhet-sadapathor.jpg'],
         ];
 
         foreach ($items as $item) {
-            $path = public_path('images/tours/' . $item['file_name']);
+            $path = public_path('uploads/gallery/' . $item['file_name']);
+            if (! is_file($path)) {
+                continue;
+            }
+
             MediaItem::query()->updateOrCreate(
-                ['file_name' => $item['file_name']],
+                ['url' => '/uploads/gallery/' . $item['file_name']],
                 [
                     'title' => $item['title'],
                     'type' => 'image',
-                    'url' => '/images/tours/' . $item['file_name'],
+                    'file_name' => $item['file_name'],
                     'mime_type' => 'image/jpeg',
-                    'file_size' => is_file($path) ? (int) filesize($path) : 250000,
+                    'file_size' => (int) filesize($path),
                     'show_on_frontend' => true,
                     'uploaded_by' => $admin?->id,
                 ]
