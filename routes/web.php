@@ -33,6 +33,16 @@ Route::get('/gallery', function () {
     return view('gallery.index', compact('mediaItems'));
 })->name('gallery');
 
+Route::get('/destinations', function () {
+    $destinations = Destination::query()
+        ->withCount('packages')
+        ->orderByDesc('is_featured')
+        ->orderBy('name')
+        ->paginate(8);
+
+    return view('destinations.index', compact('destinations'));
+})->name('destinations.index');
+
 Route::get('/destinations/{slug}', function (string $slug) {
     $destination = Destination::query()
         ->with(['packages' => fn ($q) => $q->where('is_active', true)->withAvg('reviews', 'rating')->withCount('reviews')])
@@ -41,6 +51,24 @@ Route::get('/destinations/{slug}', function (string $slug) {
 
     return view('destinations.show', compact('destination'));
 })->name('destinations.show');
+
+Route::get('/packages', function () {
+    $packages = Package::query()
+        ->with([
+            'destination',
+            'tourEvents' => fn ($q) => $q->where('is_active', true)
+                ->where('status', '!=', 'cancelled')
+                ->where('starts_at', '>=', now()->startOfDay())
+                ->orderBy('starts_at'),
+        ])
+        ->withAvg('reviews', 'rating')
+        ->withCount('reviews')
+        ->where('is_active', true)
+        ->orderBy('price_per_person')
+        ->paginate(9);
+
+    return view('packages.index', compact('packages'));
+})->name('packages.index');
 
 Route::get('/packages/{slug}', function (string $slug) {
     $package = Package::query()

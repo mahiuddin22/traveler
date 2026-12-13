@@ -23,6 +23,7 @@ class HomeController extends Controller
                 ->withCount('packages')
                 ->orderByDesc('is_featured')
                 ->orderBy('name')
+                ->take(4)
                 ->get();
 
             $packages = Package::query()
@@ -37,6 +38,7 @@ class HomeController extends Controller
                 ->withCount('reviews')
                 ->where('is_active', true)
                 ->orderBy('price_per_person')
+                ->take(3)
                 ->get();
 
             $reviews = Review::query()

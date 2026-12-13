@@ -174,7 +174,7 @@
                 </section>
             @endif
 
-            {{-- Limited-Time Offers Section --}}
+            {{-- Limited-Time Offers Section (Right-to-Left Slider when multiple) --}}
             @if (($siteSettings['sec_show_offers'] ?? '1') === '1' && isset($limitedOffers) && $limitedOffers->count() > 0)
                 <section id="offers">
                     <div class="flex flex-wrap items-end justify-between gap-3">
@@ -182,10 +182,18 @@
                             <span data-i18n="sec_flash_deals" class="text-xs font-bold uppercase tracking-widest text-rose-600">Flash Deals</span>
                             <h2 data-i18n="sec_limited_offers" class="font-editorial mt-1 text-3xl font-bold text-slate-900 sm:text-4xl">Limited-Time Offers</h2>
                         </div>
-                        <p class="text-xs text-slate-500">Exclusive time-bound discounts set by our travel curators.</p>
+                        <div class="flex items-center gap-3">
+                            <p class="hidden text-xs text-slate-500 sm:block">Exclusive time-bound discounts set by our travel curators.</p>
+                            @if ($limitedOffers->count() > 1)
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="slideOffers(-1)" class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-rose-200 bg-white text-xs text-rose-700 transition hover:bg-rose-50" aria-label="Previous offer">&larr;</button>
+                                    <button type="button" onclick="slideOffers(1)" class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-rose-200 bg-white text-xs text-rose-700 transition hover:bg-rose-50" aria-label="Next offer">&rarr;</button>
+                                </div>
+                            @endif
+                        </div>
                     </div>
 
-                    <div class="mt-5 grid gap-5 md:grid-cols-2">
+                    <div id="offers-slider" class="mt-5 {{ $limitedOffers->count() > 1 ? 'flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2 scroll-smooth' : 'grid gap-5 md:grid-cols-2' }}" style="scrollbar-width: none;">
                         @foreach ($limitedOffers as $offer)
                             @php
                                 $pkg = $offer->package;
@@ -195,7 +203,7 @@
                                 $offerTargetUrl = $offerNextEvent ? route('events.show', $offerNextEvent->slug) : ($pkg ? route('packages.show', $pkg->slug) : '#');
                             @endphp
                             @if ($pkg)
-                                <div class="relative overflow-hidden rounded-3xl border border-rose-200 bg-gradient-to-br from-rose-50 via-white to-amber-50 p-5 shadow-xs transition hover:shadow-md">
+                                <div class="{{ $limitedOffers->count() > 1 ? 'w-[92%] shrink-0 snap-start md:w-[49%]' : '' }} relative overflow-hidden rounded-3xl border border-rose-200 bg-gradient-to-br from-rose-50 via-white to-amber-50 p-5 shadow-xs transition hover:shadow-md">
                                     <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
                                         <img src="{{ $pkg->image_url }}" alt="{{ $pkg->title }}" class="h-28 w-full shrink-0 rounded-2xl object-cover sm:w-32">
                                         <div class="min-w-0 flex-1">
@@ -236,12 +244,15 @@
             {{-- Featured Destinations --}}
             @if (($siteSettings['sec_show_destinations'] ?? '1') === '1')
             <section id="destinations">
-                <div class="flex items-end justify-between">
+                <div class="flex flex-wrap items-end justify-between gap-3">
                     <div>
                         <span data-i18n="sec_explore_bd" class="text-xs font-bold uppercase tracking-widest text-brand">Explore Bangladesh</span>
                         <h2 data-i18n="sec_featured_destinations" class="font-editorial mt-1 text-3xl font-bold text-slate-900 sm:text-4xl">Featured Destinations</h2>
                     </div>
-                    <p class="hidden text-xs text-slate-500 sm:block">Handpicked places designed for peaceful escapes.</p>
+                    <div class="flex items-center gap-3">
+                        <p class="hidden text-xs text-slate-500 sm:block">Handpicked places designed for peaceful escapes.</p>
+                        <a href="{{ route('destinations.index') }}" data-i18n="view_all" class="btn-brand shrink-0 rounded-xl px-4 py-2 text-xs font-semibold shadow-2xs transition">View all &rarr;</a>
+                    </div>
                 </div>
 
                 <div class="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
@@ -277,7 +288,10 @@
                         <span data-i18n="sec_all_inclusive" class="text-xs font-bold uppercase tracking-widest text-brand">All-Inclusive Journeys</span>
                         <h2 data-i18n="sec_curated_packages" class="font-editorial mt-1 text-3xl font-bold text-slate-900 sm:text-4xl">Curated Tour Packages</h2>
                     </div>
-                    <p class="text-xs text-slate-500">Click any package for full itinerary, inclusions, ratings &amp; instant booking.</p>
+                    <div class="flex items-center gap-3">
+                        <p class="hidden text-xs text-slate-500 sm:block">Click any package for full itinerary, inclusions, ratings &amp; instant booking.</p>
+                        <a href="{{ route('packages.index') }}" data-i18n="view_all" class="btn-brand shrink-0 rounded-xl px-4 py-2 text-xs font-semibold shadow-2xs transition">View all &rarr;</a>
+                    </div>
                 </div>
 
                 <div id="packages-grid" class="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
@@ -825,6 +839,33 @@
         }
         updateOfferCountdowns();
         setInterval(updateOfferCountdowns, 1000);
+
+        // Limited-Time Offers right-to-left slider
+        function slideOffers(dir) {
+            const slider = document.getElementById('offers-slider');
+            if (!slider) return;
+            const step = Math.max(320, Math.floor(slider.clientWidth * 0.52));
+            if (dir > 0 && slider.scrollLeft + slider.clientWidth >= slider.scrollWidth - 10) {
+                slider.scrollTo({ left: 0, behavior: 'smooth' });
+            } else if (dir < 0 && slider.scrollLeft <= 10) {
+                slider.scrollTo({ left: slider.scrollWidth, behavior: 'smooth' });
+            } else {
+                slider.scrollBy({ left: dir * step, behavior: 'smooth' });
+            }
+        }
+
+        (function initOffersAutoSlider() {
+            const slider = document.getElementById('offers-slider');
+            if (!slider || slider.children.length <= 1) return;
+            let paused = false;
+            slider.addEventListener('mouseenter', () => { paused = true; });
+            slider.addEventListener('mouseleave', () => { paused = false; });
+            slider.addEventListener('touchstart', () => { paused = true; }, { passive: true });
+            slider.addEventListener('touchend', () => { paused = false; }, { passive: true });
+            setInterval(() => {
+                if (!paused) slideOffers(1);
+            }, 3800);
+        })();
 
         // Reviews slider
         function slideReviews(dir) {
