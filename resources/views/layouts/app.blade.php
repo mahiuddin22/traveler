@@ -208,7 +208,7 @@
 
     {{-- Continuous Flying Airplane Animation Layer --}}
     @if (($siteSettings['airplane_enabled'] ?? '1') === '1' && !request()->routeIs('admin'))
-        <div id="flying-airplane-layer" class="pointer-events-none fixed inset-0 z-30 overflow-hidden" aria-hidden="true">
+        <div id="flying-airplane-layer" class="pointer-events-none fixed inset-0 z-[9999] overflow-hidden" aria-hidden="true">
             <canvas id="airplane-trail-canvas" class="absolute inset-0 h-full w-full"></canvas>
             <div id="flying-airplane-node" title="Drag me anywhere!" class="pointer-events-auto absolute top-0 left-0 cursor-grab select-none touch-none will-change-transform drop-shadow-md active:cursor-grabbing">
                 <svg id="flying-airplane-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">

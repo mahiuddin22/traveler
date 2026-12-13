@@ -32,7 +32,10 @@ class AdminConsoleController extends Controller
     public function overview(): JsonResponse
     {
         $bookings = Booking::with(['package:id,title,slug', 'user:id,name,email'])->latest()->get();
-        $totalRevenue = (float) $bookings->where('status', '!=', 'cancelled')->sum('final_total');
+        $activeRevenue = (float) $bookings->where('status', '!=', 'cancelled')->sum('final_total');
+        $retainedCancellationRevenue = (float) $bookings->where('status', 'cancelled')
+            ->sum(fn (Booking $b) => max(0.0, (float) $b->paid_amount - (float) $b->refund_amount));
+        $totalRevenue = round($activeRevenue + $retainedCancellationRevenue, 2);
         $totalExpenses = (float) Expense::query()->sum('amount');
         $netProfit = round($totalRevenue - $totalExpenses, 2);
 
@@ -288,7 +291,7 @@ class AdminConsoleController extends Controller
 
         ActivityLog::record(
             'admin.booking_refund',
-            "Processed {$percent}% refund (\${$refundAmount}) for booking {$booking->booking_code}.",
+            "Processed {$percent}% refund (৳{$refundAmount}) for booking {$booking->booking_code}.",
             $request->user(),
             'Booking',
             $booking->id
@@ -574,7 +577,10 @@ class AdminConsoleController extends Controller
     public function expenses(): JsonResponse
     {
         $expenses = Expense::query()->with('package:id,title')->latest('expense_date')->get();
-        $totalRevenue = (float) Booking::query()->where('status', '!=', 'cancelled')->sum('final_total');
+        $activeRevenue = (float) Booking::query()->where('status', '!=', 'cancelled')->sum('final_total');
+        $retainedCancellationRevenue = (float) Booking::query()->where('status', 'cancelled')->get()
+            ->sum(fn (Booking $b) => max(0.0, (float) $b->paid_amount - (float) $b->refund_amount));
+        $totalRevenue = round($activeRevenue + $retainedCancellationRevenue, 2);
         $totalExpenses = (float) $expenses->sum('amount');
 
         return $this->success([

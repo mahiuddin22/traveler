@@ -215,16 +215,23 @@
                             <div><label data-i18n="lbl_country" class="font-medium text-slate-700">Country</label><input id="adest-country" type="text" value="Bangladesh" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
                         </div>
                         <div>
-                            <label data-i18n="lbl_cover_img" class="font-medium text-slate-700">Cover Image URL</label>
+                            <div class="flex items-center justify-between gap-2">
+                                <label data-i18n="lbl_cover_img" class="font-medium text-slate-700">Cover Image URL</label>
+                                <span class="text-[10px] font-medium text-emerald-700">900×600 px · 3:2</span>
+                            </div>
                             <div class="mt-1 flex gap-2">
                                 <input id="adest-img" type="text" placeholder="https://... or choose from gallery" class="w-full rounded-xl border border-stone-200 px-3 py-2">
-                                <button type="button" onclick="openMediaTray({ targetId: 'adest-img', type: 'image' })" class="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-semibold text-white hover:bg-emerald-700">Choose File</button>
+                                <button type="button" onclick="openMediaTray({ targetId: 'adest-img', type: 'image' })" class="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-semibold text-white hover:bg-emerald-700">Gallery</button>
                             </div>
+                            <p class="mt-1 text-[10px] text-slate-400">Recommended: 900×600 px (3:2 landscape), JPG/PNG/WEBP.</p>
                         </div>
                         <div>
-                            <label data-i18n="lbl_slider_gallery" class="font-medium text-slate-700">Slider Gallery Image URLs (one per line)</label>
+                            <div class="flex items-center justify-between gap-2">
+                                <label data-i18n="lbl_slider_gallery" class="font-medium text-slate-700">Slider Gallery Image URLs (one per line)</label>
+                                <span class="text-[10px] font-medium text-emerald-700">1200×800 px</span>
+                            </div>
                             <textarea id="adest-gallery" rows="3" placeholder="https://...&#10;https://..." class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></textarea>
-                            <button type="button" onclick="openMediaTray({ targetId: 'adest-gallery', multiple: true, type: 'image' })" class="mt-1.5 rounded-xl bg-slate-800 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-700">+ Choose / Upload Slider Photos</button>
+                            <button type="button" onclick="openMediaTray({ targetId: 'adest-gallery', multiple: true, type: 'image' })" class="mt-1.5 rounded-xl bg-slate-800 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-700">+ Pick Slider Photos from Gallery</button>
                         </div>
                         <div><label data-i18n="lbl_short_summary" class="font-medium text-slate-700">Short Summary</label><textarea id="adest-summary" rows="2" required class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></textarea></div>
                         <div><label data-i18n="lbl_full_desc" class="font-medium text-slate-700">Full Detailed Description</label><textarea id="adest-full" rows="4" class="rich-editor mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></textarea></div>
@@ -262,11 +269,15 @@
                         </div>
                         <div><label data-i18n="lbl_location" class="font-medium text-slate-700">Location</label><input id="apkg-location" type="text" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
                         <div>
-                            <label data-i18n="lbl_cover_img" class="font-medium text-slate-700">Cover Image URL</label>
+                            <div class="flex items-center justify-between gap-2">
+                                <label data-i18n="lbl_cover_img" class="font-medium text-slate-700">Cover Image URL</label>
+                                <span class="text-[10px] font-medium text-emerald-700">900×600 px · 3:2</span>
+                            </div>
                             <div class="mt-1 flex gap-2">
                                 <input id="apkg-img" type="text" placeholder="https://... or choose from gallery" class="w-full rounded-xl border border-stone-200 px-3 py-2">
-                                <button type="button" onclick="openMediaTray({ targetId: 'apkg-img', type: 'image' })" class="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-semibold text-white hover:bg-emerald-700">Choose File</button>
+                                <button type="button" onclick="openMediaTray({ targetId: 'apkg-img', type: 'image' })" class="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-semibold text-white hover:bg-emerald-700">Gallery</button>
                             </div>
+                            <p class="mt-1 text-[10px] text-slate-400">Recommended: 900×600 px (3:2 landscape), JPG/PNG/WEBP.</p>
                         </div>
                         <div><label data-i18n="lbl_short_summary" class="font-medium text-slate-700">Short Summary</label><textarea id="apkg-short" rows="2" required class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></textarea></div>
                         <div><label data-i18n="lbl_full_desc" class="font-medium text-slate-700">Full Description</label><textarea id="apkg-full" rows="3" class="rich-editor mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></textarea></div>
@@ -360,10 +371,13 @@
                             <input id="ev-meeting" type="text" placeholder="e.g. Arambagh AC Counter, Dhaka" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2">
                         </div>
                         <div>
-                            <label class="font-medium">Cover Image URL</label>
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="font-medium">Cover Image URL</label>
+                                <span class="text-[10px] font-medium text-emerald-700">1200×675 px · 16:9</span>
+                            </div>
                             <div class="mt-1 flex gap-2">
                                 <input id="ev-cover" type="text" placeholder="Optional (defaults to package image)" class="w-full rounded-xl border border-stone-200 px-3 py-2">
-                                <button type="button" onclick="openMediaTray({ targetId: 'ev-cover', type: 'image' })" class="shrink-0 rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700">Choose</button>
+                                <button type="button" onclick="openMediaTray({ targetId: 'ev-cover', type: 'image' })" class="shrink-0 rounded-xl bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700">Gallery</button>
                             </div>
                         </div>
                         <div>
@@ -474,17 +488,23 @@
                             <div><label data-i18n="lbl_highlight_tag" class="font-medium">Highlight Tag</label><input id="arev-tag" type="text" placeholder="Sunrise View" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
                         </div>
                         <div>
-                            <label data-i18n="lbl_tourist_avatar" class="font-medium">Tourist Avatar URL</label>
+                            <div class="flex items-center justify-between gap-2">
+                                <label data-i18n="lbl_tourist_avatar" class="font-medium">Tourist Avatar URL</label>
+                                <span class="text-[10px] font-medium text-emerald-700">200×200 px · 1:1</span>
+                            </div>
                             <div class="mt-1 flex gap-2">
                                 <input id="arev-avatar" type="text" placeholder="https://... or choose from gallery" class="w-full rounded-xl border border-stone-200 px-3 py-2">
-                                <button type="button" onclick="openMediaTray({ targetId: 'arev-avatar', type: 'image' })" class="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-semibold text-white hover:bg-emerald-700">Choose File</button>
+                                <button type="button" onclick="openMediaTray({ targetId: 'arev-avatar', type: 'image' })" class="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-semibold text-white hover:bg-emerald-700">Gallery</button>
                             </div>
                         </div>
                         <div>
-                            <label data-i18n="lbl_trip_photo" class="font-medium">Trip Photo URL</label>
+                            <div class="flex items-center justify-between gap-2">
+                                <label data-i18n="lbl_trip_photo" class="font-medium">Trip Photo URL</label>
+                                <span class="text-[10px] font-medium text-emerald-700">900×600 px · 3:2</span>
+                            </div>
                             <div class="mt-1 flex gap-2">
                                 <input id="arev-photo" type="text" placeholder="https://... or choose from gallery" class="w-full rounded-xl border border-stone-200 px-3 py-2">
-                                <button type="button" onclick="openMediaTray({ targetId: 'arev-photo', type: 'image' })" class="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-semibold text-white hover:bg-emerald-700">Choose File</button>
+                                <button type="button" onclick="openMediaTray({ targetId: 'arev-photo', type: 'image' })" class="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-semibold text-white hover:bg-emerald-700">Gallery</button>
                             </div>
                         </div>
                         <div><label data-i18n="lbl_comment" class="font-medium">Comment</label><textarea id="arev-comment" rows="3" required class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></textarea></div>
@@ -625,16 +645,15 @@
                         <div><label data-i18n="lbl_banner_subtitle" class="font-medium">Banner Subtitle</label><textarea id="set-banner-subtitle" rows="2" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></textarea></div>
                         <div class="rounded-2xl border border-stone-200 bg-stone-50 p-3 space-y-2">
                             <div class="flex items-center justify-between">
-                                <label data-i18n="lbl_banner_img" class="font-semibold text-slate-800">Banner Image (URL or Direct Upload)</label>
+                                <label data-i18n="lbl_banner_img" class="font-semibold text-slate-800">Banner Image (Select from Gallery or URL)</label>
                                 <span class="text-[10px] font-medium text-emerald-700">1400×600 px · JPG/PNG/WEBP · Max 4MB</span>
                             </div>
                             <img id="set-banner-preview" src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80" alt="Banner preview" class="h-24 w-full rounded-xl border border-stone-200 object-cover">
                             <div class="flex gap-2">
-                                <input id="set-banner-img" type="text" placeholder="https://... or /uploads/banners/..." oninput="if(this.value.trim()) document.getElementById('set-banner-preview').src = this.value.trim()" class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2">
-                                <button type="button" onclick="openMediaTray({ targetId: 'set-banner-img', previewId: 'set-banner-preview', type: 'image' })" class="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-semibold text-white hover:bg-emerald-700">Choose File</button>
+                                <input id="set-banner-img" type="text" placeholder="https://... or /images/tours/..." oninput="if(this.value.trim()) document.getElementById('set-banner-preview').src = this.value.trim()" class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2">
+                                <button type="button" onclick="openMediaTray({ targetId: 'set-banner-img', previewId: 'set-banner-preview', type: 'image' })" class="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-semibold text-white hover:bg-emerald-700">Select from Gallery</button>
                             </div>
-                            <input id="set-banner-file" type="file" accept="image/jpeg,image/png,image/webp" class="block w-full text-xs text-slate-600 file:mr-2 file:rounded-xl file:border-0 file:bg-emerald-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-emerald-700">
-                            <p class="text-[11px] text-slate-500">Recommended: <strong>1400×600 px</strong> (16:7 landscape), Format: <strong>JPG / PNG / WEBP</strong>, Max size: <strong>4 MB</strong>.</p>
+                            <p class="text-[11px] text-slate-500">Recommended: <strong>1400×600 px</strong> (16:7 landscape), Format: <strong>JPG / PNG / WEBP</strong>. Upload new images via Media Gallery.</p>
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <div><label data-i18n="lbl_cta_text" class="font-medium">CTA Button Text</label><input id="set-banner-cta-text" type="text" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
@@ -755,21 +774,18 @@
                     <div><label data-i18n="lbl_site_name" class="font-medium">Site Name</label><input id="set-site-name" type="text" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
                     <div class="sm:col-span-2 grid gap-4 rounded-2xl border border-stone-200 bg-stone-50 p-4 sm:grid-cols-12 sm:items-center">
                         <div class="sm:col-span-2 flex justify-center">
-                            <img id="set-site-logo-preview" src="/images/default-avatar.svg" alt="Logo preview" class="h-14 w-14 rounded-xl border border-stone-200 bg-white object-cover">
+                            <img id="set-site-logo-preview" src="/images/default-avatar.svg" alt="Logo preview" class="h-14 w-14 rounded-xl border border-stone-200 bg-white object-contain">
                         </div>
-                        <div class="sm:col-span-5">
-                            <label data-i18n="lbl_logo_opt_upload" class="font-semibold text-slate-800">Option 1: Direct Upload Logo</label>
-                            <input id="set-site-logo-file" type="file" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="mt-1.5 block w-full text-xs text-slate-600 file:mr-2 file:rounded-xl file:border-0 file:bg-emerald-600 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-emerald-700">
-                        </div>
-                        <div class="sm:col-span-5">
-                            <label data-i18n="lbl_logo_opt_url" class="font-semibold text-slate-800">Option 2: Logo Image URL</label>
-                            <div class="mt-1.5 flex items-center gap-2">
-                                <input id="set-site-logo" type="text" placeholder="https://... or /uploads/logos/..." oninput="document.getElementById('set-site-logo-preview').src = this.value.trim() || '/images/default-avatar.svg'" class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2">
-                                <button type="button" onclick="openMediaTray({ targetId: 'set-site-logo', previewId: 'set-site-logo-preview', type: 'image' })" class="shrink-0 rounded-xl bg-slate-900 px-3 py-2 text-[11px] font-semibold text-white hover:bg-emerald-700" title="Pick from Gallery">Gallery</button>
+                        <div class="sm:col-span-10">
+                            <div class="flex items-center justify-between gap-2">
+                                <label data-i18n="lbl_logo_opt_url" class="font-semibold text-slate-800">Site Logo (Select from Media Gallery or URL)</label>
+                                <span class="text-[10px] font-medium text-emerald-700">120×120 px (1:1) or 200×60 px</span>
                             </div>
-                        </div>
-                        <div class="sm:col-span-12">
-                            <p class="text-[11px] text-slate-500">Logo Suggestion: <strong>120×120 px</strong> (1:1 square) or <strong>200×60 px</strong> (horizontal), transparent <strong>PNG / SVG / WEBP</strong>, Max size: <strong>2 MB</strong>.</p>
+                            <div class="mt-1.5 flex items-center gap-2">
+                                <input id="set-site-logo" type="text" placeholder="https://... or select from Media Gallery" oninput="document.getElementById('set-site-logo-preview').src = this.value.trim() || '/images/default-avatar.svg'" class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2">
+                                <button type="button" onclick="openMediaTray({ targetId: 'set-site-logo', previewId: 'set-site-logo-preview', type: 'image' })" class="shrink-0 rounded-xl bg-emerald-600 px-3.5 py-2 text-[11px] font-semibold text-white hover:bg-emerald-700" title="Pick from Gallery">Select from Gallery</button>
+                            </div>
+                            <p class="mt-1.5 text-[11px] text-slate-500">Logo Suggestion: <strong>120×120 px</strong> (1:1 square) or <strong>200×60 px</strong> (horizontal), transparent <strong>PNG / SVG / WEBP</strong>. Upload images in Media Gallery first.</p>
                         </div>
                     </div>
 
@@ -2292,55 +2308,7 @@
             fb.classList.remove('hidden');
         });
 
-        document.getElementById('set-banner-file')?.addEventListener('change', async (e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            const fd = new FormData();
-            fd.append('banner', file);
-            try {
-                const res = await fetch('/api/admin/settings/banner', {
-                    method: 'POST',
-                    headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + window.TravelerAuth.getToken() },
-                    body: fd,
-                });
-                const json = await res.json();
-                if (!res.ok || !json.success) {
-                    window.TravelerToast(json.message || 'Could not upload banner.', 'error');
-                    return;
-                }
-                const bannerUrl = json.data.banner_image_url;
-                document.getElementById('set-banner-img').value = bannerUrl;
-                document.getElementById('set-banner-preview').src = bannerUrl;
-                window.TravelerToast('Front banner image uploaded & applied!', 'success');
-            } catch {
-                window.TravelerToast('Error uploading banner image.', 'error');
-            }
-        });
-
-        document.getElementById('set-site-logo-file')?.addEventListener('change', async (e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            const fd = new FormData();
-            fd.append('logo', file);
-            try {
-                const res = await fetch('/api/admin/settings/logo', {
-                    method: 'POST',
-                    headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + window.TravelerAuth.getToken() },
-                    body: fd,
-                });
-                const json = await res.json();
-                if (!res.ok || !json.success) {
-                    window.TravelerToast(json.message || 'Could not upload logo.', 'error');
-                    return;
-                }
-                const logoUrl = json.data.site_logo_url;
-                document.getElementById('set-site-logo').value = logoUrl;
-                document.getElementById('set-site-logo-preview').src = logoUrl;
-                window.TravelerToast('Site logo uploaded & applied!', 'success');
-            } catch {
-                window.TravelerToast('Error uploading logo.', 'error');
-            }
-        });
+        // Banner & Logo are selected exclusively via Media Gallery (openMediaTray) or URL.
 
         function previewFrontTheme() {
             const primary = document.getElementById('set-front-primary').value;

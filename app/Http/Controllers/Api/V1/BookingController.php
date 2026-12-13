@@ -10,6 +10,7 @@ use App\Models\TourEvent;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class BookingController extends Controller
 {
@@ -17,11 +18,15 @@ class BookingController extends Controller
 
     public function index(Request $request): JsonResponse
     {
+        if (! $request->user()) {
+            return $this->error('Authentication required.', 401);
+        }
+
         $query = Booking::query()
             ->with(['package.destination', 'user:id,name,username,email'])
             ->latest();
 
-        if ($request->user() && ! $request->user()->isAdmin()) {
+        if (! $request->user()->isAdmin()) {
             $query->where('user_id', $request->user()->id);
         } elseif ($request->filled('user_id')) {
             $query->where('user_id', $request->integer('user_id'));
@@ -56,57 +61,69 @@ class BookingController extends Controller
         $travelersCount = (int) $validated['travelers_count'];
         $pricePerPerson = (float) $package->price_per_person;
 
-        $tourEvent = TourEvent::query()
-            ->where('is_active', true)
-            ->where('package_id', $package->id)
-            ->find($validated['tour_event_id']);
-        if (! $tourEvent || in_array($tourEvent->status, ['cancelled', 'completed'], true)) {
-            return $this->error('Booking is only available for an active upcoming Tour Event.', 422);
-        }
-        $bookedSeats = (int) $tourEvent->bookings()->where('status', '!=', 'cancelled')->sum('travelers_count');
-        if (($bookedSeats + $travelersCount) > (int) $tourEvent->total_seats) {
-            $remaining = max(0, (int) $tourEvent->total_seats - $bookedSeats);
-            return $this->error("Only {$remaining} seat(s) left for this event.", 422);
-        }
-        if ((float) $tourEvent->price_per_person > 0) {
-            $pricePerPerson = (float) $tourEvent->price_per_person;
-        }
-
-        $subtotal = round($pricePerPerson * $travelersCount, 2);
-
-        $promoCode = null;
-        $discountAmount = 0.0;
-
-        if (! empty($validated['promo_code'])) {
-            $normalizedCode = strtoupper(trim($validated['promo_code']));
-            $promo = Promo::query()->where('code', $normalizedCode)->first();
-
-            if (! $promo || ! $promo->isValidFor($userId, $package->id)) {
-                return $this->error('Invalid or ineligible promo code.', 422);
+        $result = DB::transaction(function () use ($package, $validated, $userId, $travelersCount, $pricePerPerson) {
+            $tourEvent = TourEvent::query()
+                ->where('is_active', true)
+                ->where('package_id', $package->id)
+                ->lockForUpdate()
+                ->find($validated['tour_event_id']);
+            if (! $tourEvent || in_array($tourEvent->status, ['cancelled', 'completed'], true)) {
+                return ['error' => 'Booking is only available for an active upcoming Tour Event.', 'status' => 422];
             }
 
-            $promoCode = $promo->code;
-            $discountAmount = $promo->calculateDiscount($subtotal);
+            $bookedSeats = (int) $tourEvent->bookings()->where('status', '!=', 'cancelled')->sum('travelers_count');
+            if (($bookedSeats + $travelersCount) > (int) $tourEvent->total_seats) {
+                $remaining = max(0, (int) $tourEvent->total_seats - $bookedSeats);
+                return ['error' => "Only {$remaining} seat(s) left for this event.", 'status' => 422];
+            }
+            if ((float) $tourEvent->price_per_person > 0) {
+                $pricePerPerson = (float) $tourEvent->price_per_person;
+            }
+
+            $subtotal = round($pricePerPerson * $travelersCount, 2);
+
+            $promoCode = null;
+            $discountAmount = 0.0;
+
+            if (! empty($validated['promo_code'])) {
+                $normalizedCode = strtoupper(trim($validated['promo_code']));
+                $promo = Promo::query()->where('code', $normalizedCode)->first();
+
+                if (! $promo || ! $promo->isValidFor($userId, $package->id)) {
+                    return ['error' => 'Invalid or ineligible promo code.', 'status' => 422];
+                }
+
+                $promoCode = $promo->code;
+                $discountAmount = $promo->calculateDiscount($subtotal);
+            }
+
+            $finalTotal = Booking::computeFinalTotal($pricePerPerson, $travelersCount, $discountAmount);
+
+            $booking = Booking::create([
+                'user_id' => $userId,
+                'package_id' => $package->id,
+                'tour_event_id' => $tourEvent->id,
+                'traveler_name' => $validated['traveler_name'],
+                'traveler_email' => $validated['traveler_email'] ?? null,
+                'traveler_phone' => $validated['traveler_phone'] ?? null,
+                'travel_date' => $validated['travel_date'],
+                'travelers_count' => $travelersCount,
+                'price_per_person' => $pricePerPerson,
+                'promo_code' => $promoCode,
+                'discount_amount' => $discountAmount,
+                'final_total' => $finalTotal,
+                'status' => 'pending',
+                'notes' => $validated['notes'] ?? null,
+            ]);
+
+            return ['booking' => $booking];
+        });
+
+        if (isset($result['error'])) {
+            return $this->error($result['error'], $result['status']);
         }
 
-        $finalTotal = Booking::computeFinalTotal($pricePerPerson, $travelersCount, $discountAmount);
-
-        $booking = Booking::create([
-            'user_id' => $userId,
-            'package_id' => $package->id,
-            'tour_event_id' => $tourEvent?->id,
-            'traveler_name' => $validated['traveler_name'],
-            'traveler_email' => $validated['traveler_email'] ?? null,
-            'traveler_phone' => $validated['traveler_phone'] ?? null,
-            'travel_date' => $validated['travel_date'],
-            'travelers_count' => $travelersCount,
-            'price_per_person' => $pricePerPerson,
-            'promo_code' => $promoCode,
-            'discount_amount' => $discountAmount,
-            'final_total' => $finalTotal,
-            'status' => 'pending',
-            'notes' => $validated['notes'] ?? null,
-        ]);
+        $booking = $result['booking'];
 
         $booking->load(['package.destination', 'user:id,name,username,email']);
 

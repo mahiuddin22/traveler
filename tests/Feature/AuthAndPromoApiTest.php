@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Destination;
 use App\Models\Package;
 use App\Models\Promo;
+use App\Models\TourEvent;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
@@ -244,6 +245,18 @@ class AuthAndPromoApiTest extends TestCase
             'is_active' => true,
         ]);
 
+        $tourEvent = TourEvent::create([
+            'package_id' => $package->id,
+            'title' => 'Sajek Autumn Group Departure',
+            'slug' => 'sajek-autumn-group',
+            'starts_at' => now()->addDays(5),
+            'ends_at' => now()->addDays(8),
+            'total_seats' => 20,
+            'price_per_person' => 4000,
+            'status' => 'upcoming',
+            'is_active' => true,
+        ]);
+
         Promo::create([
             'code' => 'DASH500',
             'discount_type' => Promo::TYPE_FIXED_BDT,
@@ -260,10 +273,12 @@ class AuthAndPromoApiTest extends TestCase
         $bookingRes = $this->withHeader('Authorization', 'Bearer ' . $token)
             ->postJson('/api/bookings', [
                 'package_id' => $package->id,
+                'tour_event_id' => $tourEvent->id,
                 'traveler_name' => $user->name,
                 'travel_date' => now()->addDays(5)->toDateString(),
                 'travelers_count' => 2,
                 'promo_code' => 'DASH500',
+                'agreed_terms' => true,
             ]);
 
         $bookingRes
