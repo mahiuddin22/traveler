@@ -285,10 +285,6 @@
                                 <input id="apkg-img" type="hidden">
                                 <input id="apkg-img-display" type="text" readonly placeholder="No image selected" class="min-w-0 flex-1 cursor-default rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-slate-700">
                                 <button id="apkg-img-gallery-btn" type="button" onclick="openMediaTray({ targetId: 'apkg-img', type: 'image' })" class="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-semibold text-white hover:bg-emerald-700">Gallery</button>
-                                <label class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-2 text-[11px] font-semibold text-emerald-900">
-                                    <input id="apkg-same-as-dest-cb" type="checkbox" onchange="toggleSameAsDestForPkg(this.checked)" class="h-3.5 w-3.5 accent-emerald-600">
-                                    <span>Same as Destination Image</span>
-                                </label>
                             </div>
                             <div id="apkg-img-preview" class="mt-2 hidden"></div>
                             <p class="mt-1 text-[10px] text-slate-400">Recommended: 900×600 px (3:2 landscape), JPG/PNG/WEBP.</p>
@@ -1357,9 +1353,6 @@
             document.getElementById('apkg-price').value = p.price_per_person;
             document.getElementById('apkg-max').value = p.max_travelers;
             document.getElementById('apkg-location').value = p.location || '';
-            const pkgCb = document.getElementById('apkg-same-as-dest-cb');
-            if (pkgCb) pkgCb.checked = false;
-            setFieldsDisabledState(['apkg-img', 'apkg-img-gallery-btn', 'apkg-gallery', 'apkg-gallery-btn'], false);
             document.getElementById('apkg-img').value = p.image_url || '';
             document.getElementById('apkg-gallery').value = Array.isArray(p.gallery) ? p.gallery.join('\n') : '';
             updateSingleThumb('apkg-img', 'apkg-img-preview');
@@ -1375,9 +1368,6 @@
             document.getElementById('apkg-id').value = '';
             document.getElementById('apkg-img').value = '';
             document.getElementById('apkg-gallery').value = '';
-            const pkgCb = document.getElementById('apkg-same-as-dest-cb');
-            if (pkgCb) pkgCb.checked = false;
-            setFieldsDisabledState(['apkg-img', 'apkg-img-gallery-btn', 'apkg-gallery', 'apkg-gallery-btn'], false);
             updateSingleThumb('apkg-img', 'apkg-img-preview');
             updateGalleryThumbs('apkg-gallery', 'apkg-gallery-preview');
             window.syncRichEditors?.();
@@ -2341,25 +2331,6 @@
             document.getElementById('adest-gallery').value = imgs.join('\n');
             updateSingleThumb('adest-img', 'adest-img-preview');
             updateGalleryThumbs('adest-gallery', 'adest-gallery-preview');
-        }
-
-        function toggleSameAsDestForPkg(checked) {
-            const fields = ['apkg-img', 'apkg-img-gallery-btn', 'apkg-gallery', 'apkg-gallery-btn'];
-            setFieldsDisabledState(fields, checked);
-            if (!checked) return;
-
-            const destId = document.getElementById('apkg-dest')?.value;
-            const d = cachedDestinations.find((x) => String(x.id) === String(destId));
-            if (!d) {
-                document.getElementById('apkg-same-as-dest-cb').checked = false;
-                setFieldsDisabledState(fields, false);
-                return;
-            }
-            const imgs = Array.isArray(d.gallery) && d.gallery.length ? d.gallery : (d.image_url ? [d.image_url] : []);
-            document.getElementById('apkg-img').value = d.image_url || imgs[0] || '';
-            document.getElementById('apkg-gallery').value = imgs.join('\n');
-            updateSingleThumb('apkg-img', 'apkg-img-preview');
-            updateGalleryThumbs('apkg-gallery', 'apkg-gallery-preview');
         }
 
         function toggleSameAsPkgForEvent(checked) {
