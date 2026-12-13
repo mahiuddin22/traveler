@@ -34,10 +34,10 @@ class PackageSeeder extends Seeder
                 'inclusions' => ['Dhaka-Khagrachari-Dhaka AC Coach', 'Reserved Chander Gari', '2 Nights Eco-Resort Stay', '6 Traditional Meals', 'Dedicated Tour Lead'],
                 'exclusions' => ['Personal shopping & tips', 'Entry tickets outside itinerary'],
                 'gallery' => [
-                    'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80',
-                    'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80',
+                    '/images/tours/sajek-rangamati.jpg',
+                    '/images/tours/rangamati-lake.jpg',
                 ],
-                'image_url' => 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80',
+                'image_url' => '/images/tours/sajek-rangamati.jpg',
                 'is_active' => true,
             ],
             [
@@ -58,10 +58,10 @@ class PackageSeeder extends Seeder
                 'inclusions' => ['AC Executive Transport', '2 Nights 4-Star Sea-View Suite', 'Daily Buffet Breakfast', 'Marine Drive Jeep Excursion'],
                 'exclusions' => ['Parasailing & jet-ski fees', 'Personal laundry'],
                 'gallery' => [
-                    'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80',
-                    'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=900&q=80',
+                    '/images/tours/coxs-bazar.jpg',
+                    '/images/tours/coxs-inani.jpg',
                 ],
-                'image_url' => 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80',
+                'image_url' => '/images/tours/coxs-bazar.jpg',
                 'is_active' => true,
             ],
             [
@@ -81,9 +81,10 @@ class PackageSeeder extends Seeder
                 'inclusions' => ['AC Transport', '1 Night Boutique Resort', 'All Boat Fees', 'Breakfast & Traditional Lunch'],
                 'exclusions' => ['Personal snacks', 'Camera fees if applicable'],
                 'gallery' => [
-                    'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=900&q=80',
+                    '/images/tours/sylhet.jpg',
+                    '/images/tours/sylhet-tea.jpg',
                 ],
-                'image_url' => 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=900&q=80',
+                'image_url' => '/images/tours/sylhet.jpg',
                 'is_active' => true,
             ],
             [
@@ -105,9 +106,10 @@ class PackageSeeder extends Seeder
                 'inclusions' => ['AC Coach & 4x4 Chander Gari', '3 Nights Homestay/Resort', 'All Meals & Guide Fees'],
                 'exclusions' => ['Personal trekking gear', 'Snacks & beverages'],
                 'gallery' => [
-                    'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80',
+                    '/images/tours/bandarban.jpg',
+                    '/images/tours/bandarban-lake.jpg',
                 ],
-                'image_url' => 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80',
+                'image_url' => '/images/tours/bandarban.jpg',
                 'is_active' => true,
             ],
         ];

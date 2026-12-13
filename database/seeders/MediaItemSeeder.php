@@ -10,41 +10,63 @@ class MediaItemSeeder extends Seeder
 {
     public function run(): void
     {
-        if (MediaItem::query()->count() > 0) {
-            return;
-        }
-
         $admin = User::query()->where('role', User::ROLE_ADMIN)->first();
 
-        MediaItem::create([
-            'title' => 'Sajek Morning Clouds',
-            'type' => 'image',
-            'url' => 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=85',
-            'file_name' => 'sajek-clouds.jpg',
-            'mime_type' => 'image/jpeg',
-            'file_size' => 245000,
-            'show_on_frontend' => true,
-            'uploaded_by' => $admin?->id,
-        ]);
-        MediaItem::create([
-            'title' => "Cox's Bazar Sunset Waves",
-            'type' => 'image',
-            'url' => 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=85',
-            'file_name' => 'coxs-sunset.jpg',
-            'mime_type' => 'image/jpeg',
-            'file_size' => 210000,
-            'show_on_frontend' => true,
-            'uploaded_by' => $admin?->id,
-        ]);
-        MediaItem::create([
-            'title' => 'Sylhet Emerald Forest',
-            'type' => 'image',
-            'url' => 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=85',
-            'file_name' => 'sylhet-forest.jpg',
-            'mime_type' => 'image/jpeg',
-            'file_size' => 198000,
-            'show_on_frontend' => true,
-            'uploaded_by' => $admin?->id,
-        ]);
+        $items = [
+            [
+                'title' => 'Sajek Morning Clouds',
+                'type' => 'image',
+                'url' => '/images/tours/sajek-rangamati.jpg',
+                'file_name' => 'sajek-clouds.jpg',
+                'mime_type' => 'image/jpeg',
+                'file_size' => 834682,
+                'show_on_frontend' => true,
+                'uploaded_by' => $admin?->id,
+            ],
+            [
+                'title' => "Cox's Bazar Sunset Waves",
+                'type' => 'image',
+                'url' => '/images/tours/coxs-bazar.jpg',
+                'file_name' => 'coxs-sunset.jpg',
+                'mime_type' => 'image/jpeg',
+                'file_size' => 127591,
+                'show_on_frontend' => true,
+                'uploaded_by' => $admin?->id,
+            ],
+            [
+                'title' => 'Sylhet Ratargul Swamp',
+                'type' => 'image',
+                'url' => '/images/tours/sylhet.jpg',
+                'file_name' => 'sylhet-forest.jpg',
+                'mime_type' => 'image/jpeg',
+                'file_size' => 218070,
+                'show_on_frontend' => true,
+                'uploaded_by' => $admin?->id,
+            ],
+            [
+                'title' => 'Rangamati Kaptai Hanging Bridge',
+                'type' => 'image',
+                'url' => '/images/tours/rangamati-lake.jpg',
+                'file_name' => 'rangamati-lake.jpg',
+                'mime_type' => 'image/jpeg',
+                'file_size' => 412101,
+                'show_on_frontend' => true,
+                'uploaded_by' => $admin?->id,
+            ],
+            [
+                'title' => 'Bandarban Nilgiri Peaks',
+                'type' => 'image',
+                'url' => '/images/tours/bandarban.jpg',
+                'file_name' => 'bandarban-nilgiri.jpg',
+                'mime_type' => 'image/jpeg',
+                'file_size' => 245037,
+                'show_on_frontend' => true,
+                'uploaded_by' => $admin?->id,
+            ],
+        ];
+
+        foreach ($items as $item) {
+            MediaItem::query()->updateOrCreate(['file_name' => $item['file_name']], $item);
+        }
     }
 }

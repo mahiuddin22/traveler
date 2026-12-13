@@ -18,22 +18,27 @@
 
         {{-- Executive Admin Sidebar (Clean Daylight Default + Independent Scroll) --}}
         <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-50 flex w-60 -translate-x-full flex-col overflow-y-auto border-r border-stone-200 transition-transform duration-300 lg:static lg:h-screen lg:w-56 lg:shrink-0 lg:translate-x-0" style="background-color: {{ $siteSettings['admin_sidebar_color'] ?? '#ffffff' }}; color: {{ $siteSettings['admin_sidebar_text_color'] ?? '#1e293b' }};">
-            <div class="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-4">
-                <div class="flex items-center gap-1.5">
-                    <button id="admin-mobile-close" type="button" class="rounded-lg p-1 opacity-80 hover:bg-white/10 lg:hidden" aria-label="Close menu">✕</button>
-                    <a href="{{ route('home') }}" data-i18n="adm_view_site" class="rounded-lg border border-white/20 px-2 py-1 text-[11px] font-semibold opacity-90 hover:bg-white/10">
-                        View Site ↗
-                    </a>
-                </div>
-                <div class="flex items-center gap-2 text-right">
-                    <div>
-                        <span data-i18n="adm_console" class="block text-[10px] font-bold uppercase tracking-widest text-emerald-400">Admin Console</span>
-                        <h2 class="font-editorial text-lg font-bold leading-tight">{{ $siteSettings['site_name'] ?? 'Traveler' }} HQ</h2>
-                    </div>
+            <div class="relative flex flex-col items-center border-b border-white/10 px-4 py-4 text-center">
+                <button id="admin-mobile-close" type="button" class="absolute top-3 right-3 rounded-lg p-1 opacity-80 hover:bg-white/10 lg:hidden" aria-label="Close menu">✕</button>
+
+                <a href="{{ route('home') }}" class="flex items-center justify-center">
                     @if (!empty($siteSettings['site_logo_url']))
-                        <img src="{{ $siteSettings['site_logo_url'] }}" alt="Logo" class="h-8 w-8 shrink-0 rounded-lg object-cover">
+                        <img src="{{ $siteSettings['site_logo_url'] }}" alt="{{ $siteSettings['site_name'] ?? 'Traveler' }} Logo" class="h-14 w-auto max-w-[160px] shrink-0 rounded-xl object-contain">
+                    @else
+                        <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-lg font-bold text-white shadow-sm">
+                            {{ strtoupper(substr($siteSettings['site_name'] ?? 'T', 0, 1)) }}
+                        </span>
                     @endif
+                </a>
+
+                <div class="mt-2.5">
+                    <span data-i18n="adm_console" class="block text-[10px] font-bold uppercase tracking-widest text-emerald-400">Admin Console</span>
+                    <h2 class="font-editorial text-lg font-bold leading-tight">{{ $siteSettings['site_name'] ?? 'Traveler' }} HQ</h2>
                 </div>
+
+                <a href="{{ route('home') }}" target="_blank" rel="noopener noreferrer" data-i18n="adm_view_site" class="mt-3 inline-flex items-center justify-center rounded-lg border border-current/20 px-3 py-1.5 text-[11px] font-semibold opacity-90 transition hover:bg-emerald-500/10">
+                    View Site ↗
+                </a>
             </div>
 
             <nav class="flex flex-col gap-1 p-3 text-xs font-medium">
@@ -67,6 +72,18 @@
                 <button type="button" data-tab="appearance" data-i18n="adm_appearance" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-white/10"><span>✈️ Banner &amp; Airplane</span></button>
                 <button type="button" data-tab="settings" data-i18n="adm_settings" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-white/10"><span>⚙️ Site Settings &amp; Theme</span></button>
 
+                <div class="mt-2 border-t border-current/10 pt-2">
+                    <button type="button" id="open-manual-btn" class="flex w-full items-center justify-between rounded-xl px-3.5 py-2 text-left transition hover:bg-emerald-500/10">
+                        <span class="flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                            </svg>
+                            <span data-i18n="adm_user_manual">User Manual</span>
+                        </span>
+                        <span data-i18n="manual_guide_badge" class="rounded border border-emerald-500/30 bg-emerald-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-600">GUIDE</span>
+                    </button>
+                </div>
+
                 <hr class="my-3 border-white/25">
                 <div>
                     <button type="button" onclick="adminLogout()" class="flex w-full items-center justify-end gap-2 rounded-xl border border-white/15 bg-slate-800/90 px-3.5 py-2.5 text-right text-xs font-semibold text-slate-100 transition hover:border-rose-500 hover:bg-rose-600 hover:text-white">
@@ -96,7 +113,63 @@
                         <button type="button" data-lang-btn="en" onclick="window.TravelerI18n.setLang('en')" class="rounded-full px-2.5 py-1 transition">EN</button>
                         <button type="button" data-lang-btn="bn" onclick="window.TravelerI18n.setLang('bn')" class="rounded-full px-2.5 py-1 transition">বাংলা</button>
                     </div>
-                    <span id="admin-user-badge" class="rounded-full border border-stone-200 bg-stone-50 px-3.5 py-1.5 text-xs font-semibold text-slate-700">Admin</span>
+                    <div id="admin-user-menu" class="relative">
+                        <button
+                            id="admin-avatar-btn"
+                            type="button"
+                            aria-expanded="false"
+                            aria-haspopup="true"
+                            class="flex items-center gap-2 rounded-full border border-stone-200 bg-white p-1 pr-3 text-left transition hover:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                        >
+                            <img id="admin-avatar-img" src="/images/default-avatar.svg" onerror="this.onerror=null;this.src='/images/default-avatar.svg';" alt="Admin avatar" class="h-7 w-7 rounded-full border border-emerald-200 bg-emerald-50 object-cover">
+                            <span id="admin-user-badge" class="max-w-[140px] truncate text-xs font-semibold text-slate-800">Admin</span>
+                            <svg class="h-3.5 w-3.5 text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+
+                        <div
+                            id="admin-user-dropdown"
+                            class="absolute right-0 z-50 mt-2 hidden w-60 max-w-[calc(100vw-2rem)] origin-top-right rounded-2xl border border-stone-200 bg-white p-1.5 shadow-xl ring-1 ring-black/5"
+                            role="menu"
+                        >
+                            <div class="flex items-center gap-2.5 border-b border-stone-100 px-3 py-2.5">
+                                <img id="admin-dropdown-avatar-img" src="/images/default-avatar.svg" onerror="this.onerror=null;this.src='/images/default-avatar.svg';" alt="Profile avatar" class="h-9 w-9 shrink-0 rounded-full border border-emerald-200 bg-emerald-50 object-cover">
+                                <div class="min-w-0">
+                                    <p id="admin-dropdown-user-name" class="truncate text-xs font-bold text-slate-900">Admin</p>
+                                    <p id="admin-dropdown-user-email" class="truncate text-[11px] text-slate-500"></p>
+                                </div>
+                            </div>
+                            <a href="/dashboard" data-i18n="my_dashboard" class="mt-1 flex items-center rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-stone-50 hover:text-emerald-700" role="menuitem">
+                                My Dashboard
+                            </a>
+                            <a href="/dashboard#history" data-i18n="dash_tour_history" class="flex items-center rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-stone-50 hover:text-emerald-700" role="menuitem">
+                                Tour History
+                            </a>
+                            <a href="/dashboard#wishlist" data-i18n="dash_saved_wishlist" class="flex items-center rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-stone-50 hover:text-emerald-700" role="menuitem">
+                                Saved Wishlist
+                            </a>
+                            <a href="/dashboard#rate-tour" data-i18n="dash_rate_short" class="flex items-center rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-stone-50 hover:text-emerald-700" role="menuitem">
+                                Rate Completed Tour
+                            </a>
+                            <a href="/dashboard#profile" data-i18n="dash_edit_profile" class="flex items-center rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-stone-50 hover:text-emerald-700" role="menuitem">
+                                Edit Profile
+                            </a>
+                            <a href="{{ route('home') }}" target="_blank" rel="noopener noreferrer" data-i18n="adm_view_site" class="flex items-center rounded-xl px-3 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50" role="menuitem">
+                                View Site ↗
+                            </a>
+                            <div class="my-1 border-t border-stone-100"></div>
+                            <button
+                                type="button"
+                                onclick="adminLogout()"
+                                data-i18n="adm_sign_out"
+                                class="flex w-full items-center rounded-xl px-3 py-2 text-left text-xs font-semibold text-rose-600 transition hover:bg-rose-50"
+                                role="menuitem"
+                            >
+                                Sign Out
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -2507,6 +2580,39 @@
 
             document.getElementById('admin-shell').classList.remove('hidden');
             document.getElementById('admin-user-badge').textContent = `Admin: ${user.name}`;
+            const adminDropName = document.getElementById('admin-dropdown-user-name');
+            const adminDropEmail = document.getElementById('admin-dropdown-user-email');
+            if (adminDropName) adminDropName.textContent = user.name || user.username || 'Admin';
+            if (adminDropEmail) adminDropEmail.textContent = user.email || '';
+
+            const rawAdminAvatar = (user.effective_avatar_url || user.avatar_url || '').trim();
+            const resolvedAdminAvatar = !rawAdminAvatar
+                ? '/images/default-avatar.svg'
+                : (/^(https?:\/\/|\/|data:)/i.test(rawAdminAvatar) ? rawAdminAvatar : '/' + rawAdminAvatar);
+            const adminAvatarImg = document.getElementById('admin-avatar-img');
+            const adminDropAvatarImg = document.getElementById('admin-dropdown-avatar-img');
+            if (adminAvatarImg) adminAvatarImg.src = resolvedAdminAvatar;
+            if (adminDropAvatarImg) adminDropAvatarImg.src = resolvedAdminAvatar;
+
+            const adminAvatarBtn = document.getElementById('admin-avatar-btn');
+            const adminDropdown = document.getElementById('admin-user-dropdown');
+            adminAvatarBtn?.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isHidden = adminDropdown.classList.toggle('hidden');
+                adminAvatarBtn.setAttribute('aria-expanded', String(!isHidden));
+            });
+            document.addEventListener('click', (e) => {
+                if (adminDropdown && !adminDropdown.classList.contains('hidden') && !adminDropdown.contains(e.target) && !adminAvatarBtn?.contains(e.target)) {
+                    adminDropdown.classList.add('hidden');
+                    adminAvatarBtn?.setAttribute('aria-expanded', 'false');
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && adminDropdown && !adminDropdown.classList.contains('hidden')) {
+                    adminDropdown.classList.add('hidden');
+                    adminAvatarBtn?.setAttribute('aria-expanded', 'false');
+                }
+            });
 
             await Promise.allSettled([
                 loadOverview(),
@@ -2531,4 +2637,7 @@
             ]);
         });
     </script>
+
+    {{-- Interactive Bangla User Manual Flipbook Modal --}}
+    @include('partials.manual-flipbook')
 @endsection
