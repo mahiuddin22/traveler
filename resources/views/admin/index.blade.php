@@ -814,21 +814,47 @@
                         </div>
                         <div><label data-i18n="lbl_site_name" class="font-medium">Site Name</label><input id="set-site-name" type="text" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
                         <div><label data-i18n="lbl_currency" class="font-medium">Currency Symbol</label><input id="set-currency" type="text" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
-                        <div class="sm:col-span-2 grid gap-4 rounded-2xl border border-stone-200 bg-stone-50 p-4 sm:grid-cols-12 sm:items-center">
-                            <div class="sm:col-span-2 flex justify-center">
-                                <img id="set-site-logo-preview" src="/images/default-avatar.svg" alt="Logo preview" class="h-14 w-14 rounded-xl border border-stone-200 bg-white object-contain">
+                        <div class="sm:col-span-2 grid gap-4 lg:grid-cols-2">
+                            <div class="grid gap-3 rounded-2xl border border-stone-200 bg-stone-50 p-4 sm:grid-cols-12 sm:items-center">
+                                <div class="sm:col-span-3 flex justify-center">
+                                    <div class="relative inline-block">
+                                        <img id="set-site-logo-preview" src="/images/default-avatar.svg" alt="Logo preview" class="h-14 w-14 rounded-xl border border-stone-200 bg-white object-contain">
+                                        <button type="button" onclick="document.getElementById('set-site-logo').value='';document.getElementById('set-site-logo-display').value='';document.getElementById('set-site-logo-preview').src='/images/default-avatar.svg';" title="Remove logo" class="absolute -top-1.5 -right-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-white shadow hover:bg-rose-700">✕</button>
+                                    </div>
+                                </div>
+                                <div class="sm:col-span-9">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <label data-i18n="lbl_logo_opt_url" class="font-semibold text-slate-800">Site Logo</label>
+                                        <span class="text-[10px] font-medium text-emerald-700">120×120 px or 200×60 px</span>
+                                    </div>
+                                    <div class="mt-1.5 flex items-center gap-2">
+                                        <input id="set-site-logo" type="hidden">
+                                        <input id="set-site-logo-display" type="text" readonly placeholder="No logo selected" class="min-w-0 flex-1 cursor-default rounded-xl border border-stone-200 bg-white px-3 py-2 text-slate-700">
+                                        <button type="button" onclick="openMediaTray({ targetId: 'set-site-logo', previewId: 'set-site-logo-preview', type: 'image' })" class="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-semibold text-white hover:bg-emerald-700">Gallery</button>
+                                    </div>
+                                    <p class="mt-1.5 text-[10px] text-slate-500">Recommended: <strong>120×120 px</strong> (1:1) or <strong>200×60 px</strong>, PNG / SVG / WEBP.</p>
+                                </div>
                             </div>
-                            <div class="sm:col-span-10">
-                                <div class="flex items-center justify-between gap-2">
-                                    <label data-i18n="lbl_logo_opt_url" class="font-semibold text-slate-800">Site Logo (Select from Media Gallery or URL)</label>
-                                    <span class="text-[10px] font-medium text-emerald-700">120×120 px (1:1) or 200×60 px</span>
+
+                            <div class="grid gap-3 rounded-2xl border border-stone-200 bg-stone-50 p-4 sm:grid-cols-12 sm:items-center">
+                                <div class="sm:col-span-3 flex justify-center">
+                                    <div class="relative inline-block">
+                                        <img id="set-site-favicon-preview" src="/favicon.ico" alt="Favicon preview" class="h-14 w-14 rounded-xl border border-stone-200 bg-white object-contain p-1.5">
+                                        <button type="button" onclick="document.getElementById('set-site-favicon').value='';document.getElementById('set-site-favicon-display').value='';document.getElementById('set-site-favicon-preview').src='/favicon.ico';" title="Remove favicon" class="absolute -top-1.5 -right-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-white shadow hover:bg-rose-700">✕</button>
+                                    </div>
                                 </div>
-                                <div class="mt-1.5 flex items-center gap-2">
-                                    <input id="set-site-logo" type="hidden">
-                                    <input id="set-site-logo-display" type="text" readonly placeholder="No logo selected" class="w-full cursor-default rounded-xl border border-stone-200 bg-white px-3 py-2 text-slate-700">
-                                    <button type="button" onclick="openMediaTray({ targetId: 'set-site-logo', previewId: 'set-site-logo-preview', type: 'image' })" class="shrink-0 rounded-xl bg-emerald-600 px-3.5 py-2 text-[11px] font-semibold text-white hover:bg-emerald-700" title="Pick from Gallery">Select from Gallery</button>
+                                <div class="sm:col-span-9">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <label class="font-semibold text-slate-800">Favicon Logo</label>
+                                        <span class="text-[10px] font-medium text-emerald-700">32×32 px or 64×64 px</span>
+                                    </div>
+                                    <div class="mt-1.5 flex items-center gap-2">
+                                        <input id="set-site-favicon" type="hidden">
+                                        <input id="set-site-favicon-display" type="text" readonly placeholder="No favicon selected" class="min-w-0 flex-1 cursor-default rounded-xl border border-stone-200 bg-white px-3 py-2 text-slate-700">
+                                        <button type="button" onclick="openMediaTray({ targetId: 'set-site-favicon', previewId: 'set-site-favicon-preview', type: 'image' })" class="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-semibold text-white hover:bg-emerald-700">Gallery</button>
+                                    </div>
+                                    <p class="mt-1.5 text-[10px] text-slate-500">Recommended: <strong>32×32 px</strong> or <strong>64×64 px</strong> (1:1 square), PNG / ICO / SVG.</p>
                                 </div>
-                                <p class="mt-1.5 text-[11px] text-slate-500">Logo Suggestion: <strong>120×120 px</strong> (1:1 square) or <strong>200×60 px</strong> (horizontal), transparent <strong>PNG / SVG / WEBP</strong>. Upload images in Media Gallery first.</p>
                             </div>
                         </div>
                         <div class="sm:col-span-2"><label data-i18n="lbl_site_tagline" class="font-medium">Site Tagline</label><input id="set-site-tagline" type="text" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
@@ -1741,6 +1767,9 @@
             document.getElementById('set-site-logo').value = s.site_logo_url || '';
             syncImageNameDisplay('set-site-logo');
             document.getElementById('set-site-logo-preview').src = s.site_logo_url || '/images/default-avatar.svg';
+            document.getElementById('set-site-favicon').value = s.site_favicon_url || '';
+            syncImageNameDisplay('set-site-favicon');
+            document.getElementById('set-site-favicon-preview').src = s.site_favicon_url || '/favicon.ico';
             document.getElementById('set-front-primary').value = s.front_primary_color || '#059669';
             document.getElementById('set-front-bg').value = s.front_bg_color || '#fafaf9';
             document.getElementById('set-front-header').value = s.front_header_color || '#ffffff';
@@ -2670,6 +2699,7 @@
                 default_locale: document.getElementById('set-default-locale').value,
                 site_name: document.getElementById('set-site-name').value.trim(),
                 site_logo_url: document.getElementById('set-site-logo').value.trim(),
+                site_favicon_url: document.getElementById('set-site-favicon').value.trim(),
                 site_tagline: document.getElementById('set-site-tagline').value.trim(),
                 contact_email: document.getElementById('set-contact-email').value.trim(),
                 contact_phone: document.getElementById('set-contact-phone').value.trim(),

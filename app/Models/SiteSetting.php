@@ -14,6 +14,7 @@ class SiteSetting extends Model
         return [
             'site_name' => 'Traveler',
             'site_logo_url' => '',
+            'site_favicon_url' => '',
             'default_locale' => 'en',
             'site_tagline' => 'Curated Luxury & Eco Journeys Across Bangladesh',
             'template_theme' => 'emerald-editorial',
