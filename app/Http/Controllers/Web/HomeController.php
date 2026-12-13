@@ -78,7 +78,7 @@ class HomeController extends Controller
                 ->where('status', '!=', 'cancelled')
                 ->where('starts_at', '>=', now()->startOfDay())
                 ->orderBy('starts_at')
-                ->take(6)
+                ->take(3)
                 ->get();
         } catch (Throwable) {
             $dbReady = false;

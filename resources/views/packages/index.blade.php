@@ -1,7 +1,7 @@
 @extends('layouts.app', ['title' => 'All Tour Packages — ' . ($siteSettings['site_name'] ?? 'Traveler')])
 
 @section('content')
-    <section class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-10">
+    <section class="w-full px-4 py-8 sm:px-6 lg:px-10">
         <div class="relative overflow-hidden rounded-3xl border border-stone-200 bg-gradient-to-br from-slate-950 via-slate-900 to-emerald-950 p-7 text-white shadow-lg sm:p-10">
             <div class="flex flex-wrap items-end justify-between gap-4">
                 <div class="max-w-2xl">
@@ -28,7 +28,7 @@
                     $revCount = (int) ($package->reviews_count ?? 0);
                     $nextPkgEvent = ($package->tourEvents ?? collect())->first();
                 @endphp
-                <article class="group flex flex-col overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-xs transition hover:shadow-lg">
+                <article class="group flex h-full flex-col overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-xs transition hover:shadow-lg">
                     <div class="relative aspect-[16/10] overflow-hidden bg-stone-100">
                         <a href="{{ route('packages.show', $package->slug) }}" class="block h-full w-full">
                             <img

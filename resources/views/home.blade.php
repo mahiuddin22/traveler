@@ -130,7 +130,7 @@
                             <span data-i18n="sec_events_eyebrow" class="text-xs font-bold uppercase tracking-widest text-emerald-700">Scheduled Group Departures</span>
                             <h2 data-i18n="sec_events_title" class="font-editorial mt-1 text-3xl font-bold text-slate-900 sm:text-4xl">Upcoming Tour Events</h2>
                         </div>
-                        <a href="{{ route('search') }}" class="text-xs font-semibold text-brand hover:underline" data-i18n="ev_view_book">View &amp; Book &rarr;</a>
+                        <a href="{{ route('events.index') }}" data-i18n="view_all" class="btn-brand shrink-0 rounded-xl px-4 py-2 text-xs font-semibold shadow-2xs transition">View all &rarr;</a>
                     </div>
 
                     <div class="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-3">

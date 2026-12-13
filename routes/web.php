@@ -99,6 +99,20 @@ Route::get('/terms-and-conditions', function () {
     return view('pages.legal', ['type' => 'terms']);
 })->name('terms.conditions');
 
+Route::get('/events', function () {
+    $tourEvents = TourEvent::query()
+        ->with(['package.destination'])
+        ->withSum(['bookings as booked_travelers' => fn ($q) => $q->where('status', '!=', 'cancelled')], 'travelers_count')
+        ->withSum(['bookings as cancelled_travelers' => fn ($q) => $q->where('status', 'cancelled')], 'travelers_count')
+        ->where('is_active', true)
+        ->where('status', '!=', 'cancelled')
+        ->where('starts_at', '>=', now()->startOfDay())
+        ->orderBy('starts_at')
+        ->paginate(9);
+
+    return view('events.index', compact('tourEvents'));
+})->name('events.index');
+
 Route::get('/events/{slug}', function (string $slug) {
     $event = TourEvent::query()
         ->with(['package.destination', 'package.reviews' => fn ($q) => $q->with('user:id,name,avatar_url')->latest()])
