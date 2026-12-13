@@ -28,7 +28,7 @@ Route::get('/gallery', function () {
     $mediaItems = MediaItem::query()
         ->where('show_on_frontend', true)
         ->latest()
-        ->paginate(12);
+        ->paginate(20);
 
     return view('gallery.index', compact('mediaItems'));
 })->name('gallery');

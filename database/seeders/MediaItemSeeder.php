@@ -29,6 +29,7 @@ class MediaItemSeeder extends Seeder
             ['title' => 'Rangamati Kaptai Lake', 'file_name' => 'rangamati-lake.jpg'],
             ['title' => 'Sylhet Tea Garden', 'file_name' => 'sylhet-tea.jpg'],
             ['title' => 'Bholaganj Sada Pathor', 'file_name' => 'sylhet-sadapathor.jpg'],
+            ['title' => 'Traveler Brand Emblem', 'file_name' => 'media_1797159753_vense.png'],
         ];
 
         foreach ($items as $item) {
@@ -37,13 +38,16 @@ class MediaItemSeeder extends Seeder
                 continue;
             }
 
+            $ext = strtolower(pathinfo($item['file_name'], PATHINFO_EXTENSION));
+            $mime = $ext === 'png' ? 'image/png' : 'image/jpeg';
+
             MediaItem::query()->updateOrCreate(
                 ['url' => '/uploads/gallery/' . $item['file_name']],
                 [
                     'title' => $item['title'],
                     'type' => 'image',
                     'file_name' => $item['file_name'],
-                    'mime_type' => 'image/jpeg',
+                    'mime_type' => $mime,
                     'file_size' => (int) filesize($path),
                     'show_on_frontend' => true,
                     'uploaded_by' => $admin?->id,

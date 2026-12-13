@@ -108,11 +108,15 @@
     </section>
 
     <script>
-        function getSafeRedirectTarget() {
+        function getSafeRedirectTarget(user = null) {
             const params = new URLSearchParams(window.location.search);
             const target = params.get('redirect');
             if (target && target.startsWith('/') && !target.startsWith('//')) {
                 return target;
+            }
+            const activeUser = user || window.TravelerAuth?.getUser?.();
+            if (activeUser && activeUser.role === 'admin') {
+                return '/admin';
             }
             return '/';
         }
@@ -186,7 +190,7 @@
             }
             window.TravelerAuth.setSession(json.data.token, json.data.user);
             showAuthAlert('Signed in! Redirecting...', false);
-            window.location.href = getSafeRedirectTarget();
+            window.location.href = getSafeRedirectTarget(json.data.user);
         });
 
         document.getElementById('register-form')?.addEventListener('submit', async (e) => {

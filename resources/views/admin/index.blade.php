@@ -44,33 +44,33 @@
             <nav class="flex flex-col gap-1 p-3 text-xs font-medium">
                 <p data-i18n="grp_core" class="px-3 pt-1 pb-0.5 text-[10px] font-bold uppercase tracking-wider opacity-50">Core &amp; Analytics</p>
                 <button type="button" data-tab="overview" data-i18n="adm_overview" class="admin-nav-btn flex items-center justify-between rounded-xl bg-emerald-600 px-3.5 py-2 text-left text-white"><span>📊 Overview &amp; Reports</span></button>
-                <button type="button" data-tab="bookings" data-i18n="adm_bookings" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-emerald-500/10"><span>🧳 Bookings &amp; Completed</span></button>
-                <button type="button" data-tab="events" class="admin-nav-btn flex items-center gap-2 rounded-xl px-3.5 py-2 text-left hover:bg-emerald-500/10"><span>📅</span><span data-i18n="adm_nav_events">Tour Events</span></button>
-                <button type="button" data-tab="prebookings" class="admin-nav-btn flex items-center gap-2 rounded-xl px-3.5 py-2 text-left hover:bg-emerald-500/10"><span>📝</span><span data-i18n="adm_nav_prebookings">Pre-Bookings</span></button>
-                <button type="button" data-tab="cancelled" class="admin-nav-btn flex items-center gap-2 rounded-xl px-3.5 py-2 text-left hover:bg-emerald-500/10"><span>❌</span><span data-i18n="adm_nav_cancelled">Cancelled &amp; Refunds</span></button>
-                <button type="button" data-tab="expenses" data-i18n="adm_expenses" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-white/10"><span>💰 Expense Calculation</span></button>
+                <button type="button" data-tab="bookings" data-i18n="adm_bookings" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-emerald-500/15"><span>🧳 Bookings &amp; Completed</span></button>
+                <button type="button" data-tab="events" class="admin-nav-btn flex items-center gap-2 rounded-xl px-3.5 py-2 text-left hover:bg-emerald-500/15"><span>📅</span><span data-i18n="adm_nav_events">Tour Events</span></button>
+                <button type="button" data-tab="prebookings" class="admin-nav-btn flex items-center gap-2 rounded-xl px-3.5 py-2 text-left hover:bg-emerald-500/15"><span>📝</span><span data-i18n="adm_nav_prebookings">Pre-Bookings</span></button>
+                <button type="button" data-tab="cancelled" class="admin-nav-btn flex items-center gap-2 rounded-xl px-3.5 py-2 text-left hover:bg-emerald-500/15"><span>❌</span><span data-i18n="adm_nav_cancelled">Cancelled &amp; Refunds</span></button>
+                <button type="button" data-tab="expenses" data-i18n="adm_expenses" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-emerald-500/15"><span>💰 Expense Calculation</span></button>
 
                 <p data-i18n="grp_catalog" class="px-3 pt-3 pb-0.5 text-[10px] font-bold uppercase tracking-wider opacity-50">Tour Catalog &amp; Media</p>
-                <button type="button" data-tab="destinations" data-i18n="adm_destinations" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-white/10"><span>🗺️ Destinations</span></button>
-                <button type="button" data-tab="packages" data-i18n="adm_packages" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-white/10"><span>🧭 Packages &amp; Places</span></button>
-                <button type="button" data-tab="gallery" data-i18n="adm_gallery" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-white/10"><span>🖼️ Media Gallery</span></button>
+                <button type="button" data-tab="destinations" data-i18n="adm_destinations" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-emerald-500/15"><span>🗺️ Destinations</span></button>
+                <button type="button" data-tab="packages" data-i18n="adm_packages" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-emerald-500/15"><span>🧭 Packages &amp; Places</span></button>
+                <button type="button" data-tab="gallery" data-i18n="adm_gallery" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-emerald-500/15"><span>🖼️ Media Gallery</span></button>
 
                 <p data-i18n="grp_marketing" class="px-3 pt-3 pb-0.5 text-[10px] font-bold uppercase tracking-wider opacity-50">Marketing &amp; Offers</p>
-                <button type="button" data-tab="offers" data-i18n="adm_offers" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-white/10"><span>🔥 Limited-Time Offers</span></button>
-                <button type="button" data-tab="promos" data-i18n="adm_promos" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-white/10"><span>🎟️ Coupon Management</span></button>
-                <button type="button" data-tab="notices" data-i18n="adm_notices" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-white/10"><span>📢 Notice Generation</span></button>
-                <button type="button" data-tab="reviews" data-i18n="adm_reviews" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-white/10"><span>★ Reviews &amp; Ratings</span></button>
+                <button type="button" data-tab="offers" data-i18n="adm_offers" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-emerald-500/15"><span>🔥 Limited-Time Offers</span></button>
+                <button type="button" data-tab="promos" data-i18n="adm_promos" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-emerald-500/15"><span>🎟️ Coupon Management</span></button>
+                <button type="button" data-tab="notices" data-i18n="adm_notices" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-emerald-500/15"><span>📢 Notice Generation</span></button>
+                <button type="button" data-tab="reviews" data-i18n="adm_reviews" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-emerald-500/15"><span>★ Reviews &amp; Ratings</span></button>
 
                 <p data-i18n="grp_tourists" class="px-3 pt-3 pb-0.5 text-[10px] font-bold uppercase tracking-wider opacity-50">Tourists &amp; Support</p>
-                <button type="button" data-tab="tourists" data-i18n="adm_tourists" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-white/10"><span>👥 Tourist List</span></button>
-                <button type="button" data-tab="wishlists" data-i18n="adm_wishlists" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-white/10"><span>♥ Tourist Wishlists</span></button>
-                <button type="button" data-tab="subscribers" data-i18n="adm_subscribers" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-white/10"><span>📬 Subscribed Users</span></button>
-                <button type="button" data-tab="inquiries" data-i18n="adm_inquiries" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-white/10"><span>✉️ Contact Inquiries</span></button>
+                <button type="button" data-tab="tourists" data-i18n="adm_tourists" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-emerald-500/15"><span>👥 Tourist List</span></button>
+                <button type="button" data-tab="wishlists" data-i18n="adm_wishlists" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-emerald-500/15"><span>♥ Tourist Wishlists</span></button>
+                <button type="button" data-tab="subscribers" data-i18n="adm_subscribers" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-emerald-500/15"><span>📬 Subscribed Users</span></button>
+                <button type="button" data-tab="inquiries" data-i18n="adm_inquiries" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-emerald-500/15"><span>✉️ Contact Inquiries</span></button>
 
                 <p data-i18n="grp_system" class="px-3 pt-3 pb-0.5 text-[10px] font-bold uppercase tracking-wider opacity-50">System &amp; Appearance</p>
-                <button type="button" data-tab="activity" data-i18n="adm_activity" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-white/10"><span>🕒 Activity &amp; History</span></button>
-                <button type="button" data-tab="appearance" data-i18n="adm_appearance" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-white/10"><span>✈️ Banner &amp; Airplane</span></button>
-                <button type="button" data-tab="settings" data-i18n="adm_settings" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-white/10"><span>⚙️ Site Settings &amp; Theme</span></button>
+                <button type="button" data-tab="activity" data-i18n="adm_activity" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-emerald-500/15"><span>🕒 Activity &amp; History</span></button>
+                <button type="button" data-tab="appearance" data-i18n="adm_appearance" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-emerald-500/15"><span>✈️ Banner &amp; Airplane</span></button>
+                <button type="button" data-tab="settings" data-i18n="adm_settings" class="admin-nav-btn flex items-center justify-between rounded-xl px-3.5 py-2 text-left hover:bg-emerald-500/15"><span>⚙️ Site Settings &amp; Theme</span></button>
 
                 <div class="mt-2 border-t border-current/10 pt-2">
                     <button type="button" id="open-manual-btn" class="flex w-full items-center justify-between rounded-xl px-3.5 py-2 text-left transition hover:bg-emerald-500/10">
@@ -786,11 +786,11 @@
             {{-- TAB 15: SITE SETTINGS (ORGANIZED INTO SUB-TABS) --}}
             <div id="tab-settings" class="admin-tab hidden rounded-2xl bg-white p-6 shadow-xs">
                 <div class="mb-5 flex flex-wrap items-center gap-2 border-b border-stone-200 pb-3 text-xs font-semibold">
-                    <button type="button" data-settings-tab="general" onclick="switchSettingsSubtab('general')" class="settings-subtab-btn rounded-xl bg-slate-900 px-3.5 py-2 text-white transition">🏢 General &amp; Branding</button>
-                    <button type="button" data-settings-tab="frontend" onclick="switchSettingsSubtab('frontend')" class="settings-subtab-btn rounded-xl bg-stone-100 px-3.5 py-2 text-slate-600 transition hover:bg-stone-200">🌐 Frontend Theme</button>
-                    <button type="button" data-settings-tab="admin" onclick="switchSettingsSubtab('admin')" class="settings-subtab-btn rounded-xl bg-stone-100 px-3.5 py-2 text-slate-600 transition hover:bg-stone-200">🛡️ Admin Theme</button>
-                    <button type="button" data-settings-tab="policy" onclick="switchSettingsSubtab('policy')" class="settings-subtab-btn rounded-xl bg-stone-100 px-3.5 py-2 text-slate-600 transition hover:bg-stone-200">📜 Policy &amp; Legal</button>
-                    <button type="button" data-settings-tab="integrations" onclick="switchSettingsSubtab('integrations')" class="settings-subtab-btn rounded-xl bg-stone-100 px-3.5 py-2 text-slate-600 transition hover:bg-stone-200">💳 Payment &amp; Google (.env)</button>
+                    <button type="button" data-settings-tab="general" onclick="switchSettingsSubtab('general')" class="settings-subtab-btn rounded-xl bg-slate-900 px-3.5 py-2 text-white hover:bg-slate-800 transition">🏢 General &amp; Branding</button>
+                    <button type="button" data-settings-tab="frontend" onclick="switchSettingsSubtab('frontend')" class="settings-subtab-btn rounded-xl bg-stone-100 px-3.5 py-2 text-slate-700 hover:bg-stone-200 hover:text-slate-900 transition">🌐 Frontend Theme</button>
+                    <button type="button" data-settings-tab="admin" onclick="switchSettingsSubtab('admin')" class="settings-subtab-btn rounded-xl bg-stone-100 px-3.5 py-2 text-slate-700 hover:bg-stone-200 hover:text-slate-900 transition">🛡️ Admin Theme</button>
+                    <button type="button" data-settings-tab="policy" onclick="switchSettingsSubtab('policy')" class="settings-subtab-btn rounded-xl bg-stone-100 px-3.5 py-2 text-slate-700 hover:bg-stone-200 hover:text-slate-900 transition">📜 Policy &amp; Legal</button>
+                    <button type="button" data-settings-tab="integrations" onclick="switchSettingsSubtab('integrations')" class="settings-subtab-btn rounded-xl bg-stone-100 px-3.5 py-2 text-slate-700 hover:bg-stone-200 hover:text-slate-900 transition">💳 Payment &amp; Google (.env)</button>
                 </div>
 
                 <form id="admin-site-form" class="space-y-5 text-xs">
@@ -839,8 +839,8 @@
                             <div class="grid gap-3 rounded-2xl border border-stone-200 bg-stone-50 p-4 sm:grid-cols-12 sm:items-center">
                                 <div class="sm:col-span-3 flex justify-center">
                                     <div class="relative inline-block">
-                                        <img id="set-site-favicon-preview" src="/favicon.ico" alt="Favicon preview" class="h-14 w-14 rounded-xl border border-stone-200 bg-white object-contain p-1.5">
-                                        <button type="button" onclick="document.getElementById('set-site-favicon').value='';document.getElementById('set-site-favicon-display').value='';document.getElementById('set-site-favicon-preview').src='/favicon.ico';" title="Remove favicon" class="absolute -top-1.5 -right-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-white shadow hover:bg-rose-700">✕</button>
+                                        <img id="set-site-favicon-preview" src="/images/default-favicon.svg" alt="Favicon preview" class="h-14 w-14 rounded-xl border border-stone-200 bg-white object-contain p-1.5">
+                                        <button type="button" onclick="document.getElementById('set-site-favicon').value='';document.getElementById('set-site-favicon-display').value='';document.getElementById('set-site-favicon-preview').src='/images/default-favicon.svg';" title="Remove favicon" class="absolute -top-1.5 -right-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full bg-rose-600 text-[10px] font-bold text-white shadow hover:bg-rose-700">✕</button>
                                     </div>
                                 </div>
                                 <div class="sm:col-span-9">
@@ -1217,10 +1217,16 @@
         }
 
         function switchAdminTab(tab) {
+            if (!document.getElementById('tab-' + tab)) tab = 'overview';
             if (activeAdminTab && activeAdminTab !== tab) {
                 resetUnsavedAdminForms();
             }
             activeAdminTab = tab;
+            localStorage.setItem('traveler_admin_active_tab', tab);
+            try {
+                window.history.replaceState(null, '', '#tab=' + encodeURIComponent(tab));
+            } catch {}
+
             document.querySelectorAll('.admin-tab').forEach((el) => el.classList.add('hidden'));
             document.getElementById('tab-' + tab)?.classList.remove('hidden');
 
@@ -1228,6 +1234,7 @@
                 const active = btn.dataset.tab === tab;
                 btn.classList.toggle('bg-emerald-600', active);
                 btn.classList.toggle('text-white', active);
+                btn.classList.toggle('hover:bg-emerald-500/15', !active);
             });
 
             updateAdminHeaderTitle(tab);
@@ -1769,7 +1776,7 @@
             document.getElementById('set-site-logo-preview').src = s.site_logo_url || '/images/default-avatar.svg';
             document.getElementById('set-site-favicon').value = s.site_favicon_url || '';
             syncImageNameDisplay('set-site-favicon');
-            document.getElementById('set-site-favicon-preview').src = s.site_favicon_url || '/favicon.ico';
+            document.getElementById('set-site-favicon-preview').src = s.site_favicon_url || '/images/default-favicon.svg';
             document.getElementById('set-front-primary').value = s.front_primary_color || '#059669';
             document.getElementById('set-front-bg').value = s.front_bg_color || '#fafaf9';
             document.getElementById('set-front-header').value = s.front_header_color || '#ffffff';
@@ -2037,7 +2044,7 @@
             cachedMedia = json.data || [];
             document.getElementById('gal-count-badge').textContent = cachedMedia.length;
 
-            renderPagedList('media', cachedMedia, 12, 'admin-gallery-grid', '<p class="col-span-full text-xs text-slate-400">No media files uploaded yet.</p>', (m) => `
+            renderPagedList('media', cachedMedia, 20, 'admin-gallery-grid', '<p class="col-span-full text-xs text-slate-400">No media files uploaded yet.</p>', (m) => `
                 <div class="overflow-hidden rounded-2xl border border-stone-200 bg-stone-50">
                     <div class="relative aspect-[16/10] bg-slate-900">
                         ${m.type === 'video'
@@ -2752,14 +2759,19 @@
         });
 
         function switchSettingsSubtab(name) {
+            if (!document.getElementById('settings-panel-' + name)) name = 'general';
+            localStorage.setItem('traveler_admin_settings_subtab', name);
             document.querySelectorAll('.settings-subtab-panel').forEach((p) => p.classList.add('hidden'));
             document.getElementById('settings-panel-' + name)?.classList.remove('hidden');
             document.querySelectorAll('.settings-subtab-btn').forEach((btn) => {
                 const active = btn.getAttribute('data-settings-tab') === name;
                 btn.classList.toggle('bg-slate-900', active);
                 btn.classList.toggle('text-white', active);
+                btn.classList.toggle('hover:bg-slate-800', active);
                 btn.classList.toggle('bg-stone-100', !active);
-                btn.classList.toggle('text-slate-600', !active);
+                btn.classList.toggle('text-slate-700', !active);
+                btn.classList.toggle('hover:bg-stone-200', !active);
+                btn.classList.toggle('hover:text-slate-900', !active);
             });
         }
 
@@ -2876,6 +2888,12 @@
             }
 
             document.getElementById('admin-shell').classList.remove('hidden');
+
+            const hashTabMatch = window.location.hash.match(/tab=([a-z0-9_-]+)/i);
+            const restoredTab = hashTabMatch?.[1] || localStorage.getItem('traveler_admin_active_tab') || 'overview';
+            switchAdminTab(restoredTab);
+            const restoredSubtab = localStorage.getItem('traveler_admin_settings_subtab') || 'general';
+            switchSettingsSubtab(restoredSubtab);
             document.getElementById('admin-user-badge').textContent = `Admin: ${user.name}`;
             const adminDropName = document.getElementById('admin-dropdown-user-name');
             const adminDropEmail = document.getElementById('admin-dropdown-user-email');
