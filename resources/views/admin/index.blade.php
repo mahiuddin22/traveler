@@ -270,7 +270,7 @@
                         <div><label data-i18n="lbl_location" class="font-medium text-slate-700">Location</label><input id="apkg-location" type="text" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
                         <div>
                             <div class="flex items-center justify-between gap-2">
-                                <label data-i18n="lbl_cover_img" class="font-medium text-slate-700">Cover Image URL</label>
+                                <label data-i18n="lbl_cover_img" class="font-medium text-slate-700">Featured / Cover Image URL</label>
                                 <span class="text-[10px] font-medium text-emerald-700">900×600 px · 3:2</span>
                             </div>
                             <div class="mt-1 flex gap-2">
@@ -278,6 +278,14 @@
                                 <button type="button" onclick="openMediaTray({ targetId: 'apkg-img', type: 'image' })" class="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-semibold text-white hover:bg-emerald-700">Gallery</button>
                             </div>
                             <p class="mt-1 text-[10px] text-slate-400">Recommended: 900×600 px (3:2 landscape), JPG/PNG/WEBP.</p>
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <label data-i18n="lbl_pkg_gallery" class="font-medium text-slate-700">Package Details Gallery URLs (one per line)</label>
+                                <span class="text-[10px] font-medium text-emerald-700">1200×800 px</span>
+                            </div>
+                            <textarea id="apkg-gallery" rows="3" placeholder="/images/tours/...&#10;/images/tours/..." class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></textarea>
+                            <button type="button" onclick="openMediaTray({ targetId: 'apkg-gallery', multiple: true, type: 'image' })" class="mt-1.5 rounded-xl bg-slate-800 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-700">+ Pick Package Gallery Photos</button>
                         </div>
                         <div><label data-i18n="lbl_short_summary" class="font-medium text-slate-700">Short Summary</label><textarea id="apkg-short" rows="2" required class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></textarea></div>
                         <div><label data-i18n="lbl_full_desc" class="font-medium text-slate-700">Full Description</label><textarea id="apkg-full" rows="3" class="rich-editor mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></textarea></div>
@@ -1296,6 +1304,7 @@
             document.getElementById('apkg-max').value = p.max_travelers;
             document.getElementById('apkg-location').value = p.location || '';
             document.getElementById('apkg-img').value = p.image_url || '';
+            document.getElementById('apkg-gallery').value = Array.isArray(p.gallery) ? p.gallery.join('\n') : '';
             document.getElementById('apkg-short').value = p.short_description || '';
             document.getElementById('apkg-full').value = p.full_description || '';
             document.getElementById('apkg-active').checked = Boolean(p.is_active);
@@ -1305,6 +1314,7 @@
         function resetPkgForm() {
             document.getElementById('admin-pkg-form').reset();
             document.getElementById('apkg-id').value = '';
+            document.getElementById('apkg-gallery').value = '';
             window.syncRichEditors?.();
         }
 
@@ -2242,6 +2252,10 @@
         document.getElementById('admin-pkg-form')?.addEventListener('submit', async (e) => {
             e.preventDefault();
             const id = document.getElementById('apkg-id').value;
+            const pkgGalleryRaw = document.getElementById('apkg-gallery').value
+                .split(/\r?\n/)
+                .map((s) => s.trim())
+                .filter(Boolean);
             const payload = {
                 destination_id: Number(document.getElementById('apkg-dest').value),
                 title: document.getElementById('apkg-title').value.trim(),
@@ -2250,6 +2264,7 @@
                 max_travelers: Number(document.getElementById('apkg-max').value),
                 location: document.getElementById('apkg-location').value.trim() || null,
                 image_url: document.getElementById('apkg-img').value.trim() || null,
+                gallery: pkgGalleryRaw,
                 short_description: document.getElementById('apkg-short').value.trim(),
                 full_description: document.getElementById('apkg-full').value.trim() || null,
                 is_active: document.getElementById('apkg-active').checked,

@@ -1040,6 +1040,7 @@ class AdminConsoleController extends Controller
             'full_description' => ['nullable', 'string', 'max:20000'],
             'location' => ['nullable', 'string', 'max:180'],
             'image_url' => ['nullable', 'string', 'max:500'],
+            'gallery' => ['nullable', 'array'],
             'itinerary' => ['nullable', 'array'],
             'inclusions' => ['nullable', 'array'],
             'exclusions' => ['nullable', 'array'],
