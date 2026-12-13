@@ -13,13 +13,18 @@
   ==============================================================================
 --}}
 
+@php
+    $manualPdfVersion = is_file(public_path('manual-bn.pdf')) ? filemtime(public_path('manual-bn.pdf')) : time();
+    $manualPdfUrl = asset('manual-bn.pdf') . '?v=' . $manualPdfVersion;
+@endphp
+
 <div id="manual-flipbook-modal"
      class="fixed inset-0 z-50 hidden items-center justify-center overflow-hidden p-0.5 transition-all duration-300 sm:p-1.5"
      role="dialog"
      aria-modal="true"
      aria-labelledby="manual-modal-title"
      aria-hidden="true"
-     data-pdf-url="{{ asset('manual-bn.pdf') }}">
+     data-pdf-url="{{ $manualPdfUrl }}">
 
     <!-- Backdrop with Blur -->
     <div id="manual-modal-backdrop"
@@ -60,7 +65,7 @@
 
             <!-- Right: Download & Close Actions -->
             <div class="flex items-center gap-2 sm:gap-3">
-                <a href="{{ asset('manual-bn.pdf') }}"
+                <a href="{{ $manualPdfUrl }}"
                    download="{{ Str::slug($siteSettings['site_name'] ?? 'Traveler', '_') }}_User_Manual_BN.pdf"
                    id="manual-download-btn"
                    class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-1 sm:px-3.5 sm:py-1.5">
