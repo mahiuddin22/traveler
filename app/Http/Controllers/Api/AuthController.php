@@ -122,6 +122,10 @@ class AuthController extends Controller
             ->first();
 
         if ($user) {
+            if ($user->isAdmin()) {
+                return $this->error('Google sign-in is only available for tourist accounts.', 403);
+            }
+
             $user->forceFill([
                 'google_id' => $user->google_id ?? $profile['google_id'],
                 'avatar_url' => $user->avatar_url ?? $profile['avatar_url'],
@@ -216,6 +220,137 @@ class AuthController extends Controller
         return $this->success([
             'user' => $this->formatUser($user->fresh()),
         ], 'Profile photo uploaded successfully.');
+    }
+
+    public function redirectToGoogle(Request $request)
+    {
+        $clientId = config('services.google.client_id');
+        $redirectUri = config('services.google.redirect') ?: url('/auth/google/callback');
+
+        if (! $clientId || ! config('services.google.client_secret')) {
+            return redirect()->route('login')->with('google_error', 'Google sign-in is not configured.');
+        }
+
+        $target = (string) $request->query('redirect', '/');
+        if (! str_starts_with($target, '/') || str_starts_with($target, '//')) {
+            $target = '/';
+        }
+
+        $state = Str::random(40);
+        session([
+            'google_oauth_state' => $state,
+            'google_oauth_redirect' => $target,
+        ]);
+
+        $query = http_build_query([
+            'client_id' => $clientId,
+            'redirect_uri' => $redirectUri,
+            'response_type' => 'code',
+            'scope' => 'openid email profile',
+            'state' => $state,
+            'access_type' => 'online',
+            'prompt' => 'select_account',
+        ]);
+
+        return redirect()->away('https://accounts.google.com/o/oauth2/v2/auth?' . $query);
+    }
+
+    public function handleGoogleCallback(Request $request)
+    {
+        $state = (string) $request->query('state', '');
+        $expectedState = (string) session()->pull('google_oauth_state', '');
+        $redirectTarget = (string) session()->pull('google_oauth_redirect', '/');
+
+        if ($request->filled('error') || $state === '' || ! hash_equals($expectedState, $state)) {
+            return redirect('/login?google_error=' . urlencode('Google sign-in was cancelled or could not be verified.'));
+        }
+
+        $code = (string) $request->query('code', '');
+        if ($code === '') {
+            return redirect('/login?google_error=' . urlencode('Missing Google authorization code.'));
+        }
+
+        $redirectUri = config('services.google.redirect') ?: url('/auth/google/callback');
+
+        $tokenRes = Http::asForm()->timeout(12)->post('https://oauth2.googleapis.com/token', [
+            'client_id' => config('services.google.client_id'),
+            'client_secret' => config('services.google.client_secret'),
+            'redirect_uri' => $redirectUri,
+            'grant_type' => 'authorization_code',
+            'code' => $code,
+        ]);
+
+        if (! $tokenRes->successful() || empty($tokenRes->json('access_token'))) {
+            return redirect('/login?google_error=' . urlencode('Could not verify Google sign-in token.'));
+        }
+
+        $userRes = Http::withToken($tokenRes->json('access_token'))
+            ->timeout(10)
+            ->get('https://www.googleapis.com/oauth2/v3/userinfo');
+
+        if (! $userRes->successful()) {
+            return redirect('/login?google_error=' . urlencode('Failed to fetch Google account profile.'));
+        }
+
+        $profile = $userRes->json();
+        $googleId = (string) ($profile['sub'] ?? '');
+        $email = strtolower(trim((string) ($profile['email'] ?? '')));
+        $name = (string) ($profile['name'] ?? Str::before($email, '@'));
+        $avatar = $profile['picture'] ?? null;
+
+        if ($googleId === '' || $email === '') {
+            return redirect('/login?google_error=' . urlencode('Google account email is required.'));
+        }
+
+        $user = User::query()
+            ->where('google_id', $googleId)
+            ->orWhere('email', $email)
+            ->first();
+
+        if ($user) {
+            if ($user->isAdmin()) {
+                return redirect('/login?google_error=' . urlencode('Google sign-in is only available for tourist accounts.'));
+            }
+
+            $user->forceFill([
+                'google_id' => $user->google_id ?? $googleId,
+                'avatar_url' => $user->avatar_url ?: $avatar,
+            ])->save();
+        } else {
+            $user = User::create([
+                'name' => $name,
+                'username' => $this->generateUniqueUsername($email, $name),
+                'email' => $email,
+                'password_hash' => null,
+                'google_id' => $googleId,
+                'avatar_url' => $avatar,
+                'role' => User::ROLE_USER,
+            ]);
+        }
+
+        if ($request->hasSession()) {
+            Auth::login($user);
+        }
+
+        $token = ApiToken::issueFor($user, 'google');
+        $formattedUser = $this->formatUser($user);
+
+        ActivityLog::record(
+            'user.google_login',
+            "{$user->name} ({$user->email}) signed in with Google.",
+            $user,
+            'User',
+            $user->id,
+            $request->ip()
+        );
+
+        return response()
+            ->view('auth.google-callback', [
+                'token' => $token,
+                'user' => $formattedUser,
+                'redirect' => $redirectTarget,
+            ])
+            ->withCookie(cookie('traveler_auth_token', $token, 60 * 24 * 30, '/', null, false, false));
     }
 
     private function resolveGoogleProfile(array $validated): ?array

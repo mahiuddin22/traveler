@@ -507,6 +507,8 @@
         </svg>
     </button>
 
+    @include('partials.booking-confirm-modal')
+
     <script>
         window.TravelerI18n = {
             STORAGE_KEY: 'traveler_lang',
@@ -603,6 +605,11 @@
                     btn_apply: 'Apply',
                     btn_sign_in: 'Sign In',
                     btn_create_account: 'Create Account',
+                    btn_google_signin: 'Continue with Google',
+                    google_tourist_only: 'Google sign-in is available for tourist accounts only.',
+                    pay_method_label: 'Payment Method',
+                    pay_sslcommerz: 'SSLCommerz (Card / bKash / Nagad)',
+                    pay_cash: 'Pay Cash',
                     pkg_back: '← Back to all packages',
                     pkg_itinerary: 'Day-by-Day Itinerary',
                     pkg_included: '✓ What\'s Included',
@@ -1016,6 +1023,11 @@
                     btn_apply: 'এপ্লাই',
                     btn_sign_in: 'সাইন ইন',
                     btn_create_account: 'অ্যাকাউন্ট তৈরি করুন',
+                    btn_google_signin: 'গুগল দিয়ে চালিয়ে যান',
+                    google_tourist_only: 'গুগল সাইন-ইন শুধুমাত্র ট্যুরিস্ট অ্যাকাউন্টের জন্য প্রযোজ্য।',
+                    pay_method_label: 'পেমেন্ট মাধ্যম',
+                    pay_sslcommerz: 'SSLCommerz (কার্ড / বিকাশ / নগদ)',
+                    pay_cash: 'নগদ পরিশোধ (Pay Cash)',
                     pkg_back: '← সব প্যাকেজে ফিরে যান',
                     pkg_itinerary: 'দিনভিত্তিক ট্যুর প্ল্যান (Itinerary)',
                     pkg_included: '✓ যা যা থাকছে (Included)',

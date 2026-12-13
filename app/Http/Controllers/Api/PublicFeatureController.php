@@ -248,6 +248,7 @@ class PublicFeatureController extends Controller
             'traveler_phone' => ['nullable', 'string', 'max:30'],
             'preferred_date' => ['nullable', 'date', 'after_or_equal:today'],
             'travelers_count' => ['required', 'integer', 'min:1', 'max:50'],
+            'payment_method' => ['nullable', 'in:sslcommerz,cash'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
@@ -256,6 +257,10 @@ class PublicFeatureController extends Controller
             return $this->error('Package not found.', 404);
         }
 
+        $paymentMethod = $validated['payment_method'] ?? 'cash';
+        $travelersCount = (int) $validated['travelers_count'];
+        $estimatedTotal = round((float) $pkg->price_per_person * $travelersCount, 2);
+
         $preBooking = PreBooking::create([
             'user_id' => $request->user()?->id,
             'package_id' => $pkg->id,
@@ -263,20 +268,29 @@ class PublicFeatureController extends Controller
             'traveler_email' => $validated['traveler_email'] ?? null,
             'traveler_phone' => $validated['traveler_phone'] ?? null,
             'preferred_date' => $validated['preferred_date'] ?? null,
-            'travelers_count' => (int) $validated['travelers_count'],
+            'travelers_count' => $travelersCount,
+            'payment_method' => $paymentMethod,
+            'payment_status' => $paymentMethod === 'sslcommerz' ? 'pending_gateway' : 'unpaid',
+            'estimated_total' => $estimatedTotal,
             'notes' => $validated['notes'] ?? null,
             'status' => 'pending',
         ]);
 
         ActivityLog::record(
             'user.prebooking_created',
-            "{$validated['traveler_name']} pre-booked {$pkg->title}.",
+            "{$validated['traveler_name']} pre-booked {$pkg->title} via {$paymentMethod}.",
             $request->user(),
             'PreBooking',
             $preBooking->id,
             $request->ip()
         );
 
-        return $this->success($preBooking->load('package:id,title,slug'), 'Priority pre-booking submitted! We will notify you as soon as the next batch opens.', 201);
+        $preBooking->load('package:id,title,slug');
+        $payload = $preBooking->toArray();
+        $payload['payment_url'] = $paymentMethod === 'sslcommerz'
+            ? route('sslcommerz.checkout', ['type' => 'prebooking', 'id' => $preBooking->id])
+            : null;
+
+        return $this->success($payload, 'Priority pre-booking submitted! We will notify you as soon as the next batch opens.', 201);
     }
 }

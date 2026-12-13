@@ -142,6 +142,26 @@
                             <p id="ev-promo-msg" class="mt-1 hidden text-[11px]"></p>
                         </div>
                         <div>
+                            <label data-i18n="pay_method_label" class="block font-semibold text-slate-700">Payment Method</label>
+                            <div class="mt-1.5 grid grid-cols-2 gap-2">
+                                <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2.5 transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/70">
+                                    <input type="radio" name="ev_payment_method" value="sslcommerz" checked class="accent-emerald-600">
+                                    <div>
+                                        <span class="block font-bold text-slate-800">SSLCommerz</span>
+                                        <span class="block text-[10px] text-slate-500">Card / bKash / Nagad</span>
+                                    </div>
+                                </label>
+                                <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2.5 transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/70">
+                                    <input type="radio" name="ev_payment_method" value="cash" class="accent-emerald-600">
+                                    <div>
+                                        <span data-i18n="pay_cash" class="block font-bold text-slate-800">Pay Cash</span>
+                                        <span class="block text-[10px] text-slate-500">At Counter / Arrival</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
                             <label data-i18n="ev_lbl_notes" class="block font-semibold text-slate-700">Special Notes</label>
                             <textarea id="ev-notes" rows="2" placeholder="Pickup preference or dietary request..." class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2 outline-none focus:border-emerald-500"></textarea>
                         </div>
@@ -262,6 +282,29 @@
                 fb.classList.remove('hidden');
                 return;
             }
+            const count = parseInt(document.getElementById('ev-travelers').value || '1', 10);
+            const paymentMethod = document.querySelector('input[name="ev_payment_method"]:checked')?.value || 'cash';
+            const sub = EV_PRICE * count;
+            const total = Math.max(0, sub - evDiscount);
+
+            const confirmed = await window.TravelerConfirmBooking({
+                badge: 'Tour Event Booking',
+                title: 'Confirm Your Booking',
+                itemName: @js($event->title),
+                traveler: document.getElementById('ev-name').value.trim(),
+                date: EV_DATE,
+                guests: count + ' person(s)',
+                paymentLabel: paymentMethod === 'sslcommerz' ? 'SSLCommerz (Online)' : 'Pay Cash',
+                discountText: evDiscount > 0 ? ('-' + EV_CURR + evDiscount.toLocaleString()) : '',
+                totalLabel: 'Final Payable',
+                totalText: EV_CURR + total.toLocaleString(),
+                note: paymentMethod === 'sslcommerz'
+                    ? 'You will be redirected to SSLCommerz to complete your payment.'
+                    : 'Your seat will be reserved. Pay cash at check-in or counter.',
+                confirmText: paymentMethod === 'sslcommerz' ? 'Proceed to Payment' : 'Confirm Booking',
+            });
+            if (!confirmed) return;
+
             const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
             const tk = window.TravelerAuth?.getToken();
             if (tk) headers['Authorization'] = 'Bearer ' + tk;
@@ -277,8 +320,9 @@
                         traveler_email: document.getElementById('ev-email').value.trim() || null,
                         traveler_phone: document.getElementById('ev-phone').value.trim() || null,
                         travel_date: EV_DATE,
-                        travelers_count: parseInt(document.getElementById('ev-travelers').value || '1', 10),
+                        travelers_count: count,
                         promo_code: document.getElementById('ev-promo').value.trim() || null,
+                        payment_method: paymentMethod,
                         notes: document.getElementById('ev-notes').value.trim() || null,
                         agreed_terms: true,
                     }),
@@ -288,6 +332,10 @@
                     fb.textContent = json.message || 'Could not complete event booking.';
                     fb.className = 'rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700';
                     fb.classList.remove('hidden');
+                    return;
+                }
+                if (json.data?.payment_url) {
+                    window.location.href = json.data.payment_url;
                     return;
                 }
                 fb.textContent = `Booking confirmed! Code: ${json.data.booking_code}`;

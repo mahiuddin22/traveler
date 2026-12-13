@@ -241,6 +241,25 @@
                                     </div>
                                 </div>
                                 <div>
+                                    <label data-i18n="pay_method_label" class="block font-semibold text-slate-700">Payment Method</label>
+                                    <div class="mt-1 grid grid-cols-2 gap-2">
+                                        <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-white px-2.5 py-2 transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                                            <input type="radio" name="pb_payment_method" value="sslcommerz" checked class="accent-emerald-600">
+                                            <div>
+                                                <span class="block font-bold text-slate-800">SSLCommerz</span>
+                                                <span class="block text-[10px] text-slate-500">Card / bKash</span>
+                                            </div>
+                                        </label>
+                                        <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-white px-2.5 py-2 transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                                            <input type="radio" name="pb_payment_method" value="cash" class="accent-emerald-600">
+                                            <div>
+                                                <span data-i18n="pay_cash" class="block font-bold text-slate-800">Pay Cash</span>
+                                                <span class="block text-[10px] text-slate-500">On Arrival</span>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div>
                                     <textarea id="pb-notes" rows="2" placeholder="Any preference or question..." class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs outline-none focus:border-emerald-500"></textarea>
                                 </div>
                                 <p id="pb-feedback" class="hidden rounded-xl px-3 py-2 text-xs"></p>
@@ -409,6 +428,27 @@
             document.getElementById('prebook-form')?.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const fb = document.getElementById('pb-feedback');
+                const count = parseInt(document.getElementById('pb-travelers').value || '1', 10);
+                const paymentMethod = document.querySelector('input[name="pb_payment_method"]:checked')?.value || 'cash';
+                const estTotal = Math.round(PKG_PRICE * count);
+
+                const confirmed = await window.TravelerConfirmBooking({
+                    badge: 'Priority Pre-Booking',
+                    title: 'Confirm Priority Pre-Booking',
+                    itemName: @js($package->title),
+                    traveler: document.getElementById('pb-name').value.trim(),
+                    date: document.getElementById('pb-date').value || 'Next Available Batch',
+                    guests: count + ' person(s)',
+                    paymentLabel: paymentMethod === 'sslcommerz' ? 'SSLCommerz (Online)' : 'Pay Cash',
+                    totalLabel: 'Estimated Total',
+                    totalText: '৳' + estTotal.toLocaleString(),
+                    note: paymentMethod === 'sslcommerz'
+                        ? 'You will be redirected to SSLCommerz to complete your pre-booking payment.'
+                        : 'Your priority seat will be reserved. Pay cash when the batch is confirmed.',
+                    confirmText: paymentMethod === 'sslcommerz' ? 'Proceed to Payment' : 'Confirm Pre-Booking',
+                });
+                if (!confirmed) return;
+
                 const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
                 const tk = window.TravelerAuth?.getToken();
                 if (tk) headers['Authorization'] = 'Bearer ' + tk;
@@ -422,7 +462,8 @@
                             traveler_email: document.getElementById('pb-email').value.trim() || null,
                             traveler_phone: document.getElementById('pb-phone').value.trim() || null,
                             preferred_date: document.getElementById('pb-date').value || null,
-                            travelers_count: parseInt(document.getElementById('pb-travelers').value || '1', 10),
+                            travelers_count: count,
+                            payment_method: paymentMethod,
                             notes: document.getElementById('pb-notes').value.trim() || null,
                         }),
                     });
@@ -431,6 +472,10 @@
                         fb.textContent = json.message || 'Could not submit pre-booking.';
                         fb.className = 'rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700';
                         fb.classList.remove('hidden');
+                        return;
+                    }
+                    if (json.data?.payment_url) {
+                        window.location.href = json.data.payment_url;
                         return;
                     }
                     fb.textContent = json.message || 'Priority pre-booking submitted!';

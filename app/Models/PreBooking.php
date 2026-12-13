@@ -15,6 +15,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'traveler_phone',
     'preferred_date',
     'travelers_count',
+    'payment_method',
+    'payment_status',
+    'estimated_total',
     'notes',
     'status',
 ])]
@@ -27,6 +30,7 @@ class PreBooking extends Model
         return [
             'preferred_date' => 'date',
             'travelers_count' => 'integer',
+            'estimated_total' => 'decimal:2',
         ];
     }
 

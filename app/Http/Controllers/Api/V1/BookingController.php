@@ -47,9 +47,12 @@ class BookingController extends Controller
             'travel_date' => ['required', 'date', 'after_or_equal:today'],
             'travelers_count' => ['required', 'integer', 'min:1', 'max:50'],
             'promo_code' => ['nullable', 'string', 'max:50'],
+            'payment_method' => ['nullable', 'in:sslcommerz,cash'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'agreed_terms' => ['accepted'],
         ]);
+
+        $paymentMethod = $validated['payment_method'] ?? 'cash';
 
         $package = Package::query()->where('is_active', true)->find($validated['package_id']);
 
@@ -61,7 +64,7 @@ class BookingController extends Controller
         $travelersCount = (int) $validated['travelers_count'];
         $pricePerPerson = (float) $package->price_per_person;
 
-        $result = DB::transaction(function () use ($package, $validated, $userId, $travelersCount, $pricePerPerson) {
+        $result = DB::transaction(function () use ($package, $validated, $userId, $travelersCount, $pricePerPerson, $paymentMethod) {
             $tourEvent = TourEvent::query()
                 ->where('is_active', true)
                 ->where('package_id', $package->id)
@@ -112,6 +115,8 @@ class BookingController extends Controller
                 'promo_code' => $promoCode,
                 'discount_amount' => $discountAmount,
                 'final_total' => $finalTotal,
+                'payment_method' => $paymentMethod,
+                'payment_status' => $paymentMethod === 'sslcommerz' ? 'pending_gateway' : 'unpaid',
                 'status' => 'pending',
                 'notes' => $validated['notes'] ?? null,
             ]);
@@ -127,6 +132,11 @@ class BookingController extends Controller
 
         $booking->load(['package.destination', 'user:id,name,username,email']);
 
-        return $this->success($booking, 'Booking created successfully.', 201);
+        $payload = $booking->toArray();
+        $payload['payment_url'] = $paymentMethod === 'sslcommerz'
+            ? route('sslcommerz.checkout', ['type' => 'booking', 'id' => $booking->id])
+            : null;
+
+        return $this->success($payload, 'Booking created successfully.', 201);
     }
 }

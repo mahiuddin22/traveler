@@ -22,6 +22,7 @@ use Illuminate\Support\Str;
     'promo_code',
     'discount_amount',
     'final_total',
+    'payment_method',
     'payment_status',
     'paid_amount',
     'refund_percent',

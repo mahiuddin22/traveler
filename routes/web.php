@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\AuthController as ApiAuthController;
 use App\Http\Controllers\Web\HomeController;
+use App\Http\Controllers\Web\SslCommerzController;
 use App\Models\Destination;
 use App\Models\MediaItem;
 use App\Models\Package;
@@ -10,6 +12,15 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 Route::view('/login', 'auth.login')->name('login');
+Route::get('/auth/google', [ApiAuthController::class, 'redirectToGoogle'])->name('auth.google');
+Route::get('/auth/google/callback', [ApiAuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
+
+Route::prefix('payment/sslcommerz')->name('sslcommerz.')->group(function () {
+    Route::get('/checkout', [SslCommerzController::class, 'checkout'])->name('checkout');
+    Route::match(['get', 'post'], '/success', [SslCommerzController::class, 'success'])->name('success');
+    Route::match(['get', 'post'], '/fail', [SslCommerzController::class, 'fail'])->name('fail');
+    Route::match(['get', 'post'], '/cancel', [SslCommerzController::class, 'cancel'])->name('cancel');
+});
 Route::view('/dashboard', 'dashboard')->middleware('user.web')->name('dashboard');
 Route::view('/admin', 'admin.index')->middleware('admin.web')->name('admin');
 
