@@ -15,6 +15,7 @@ Route::get('/', HomeController::class)->name('home');
 Route::view('/login', 'auth.login')->name('login');
 Route::get('/auth/google', [ApiAuthController::class, 'redirectToGoogle'])->name('auth.google');
 Route::get('/auth/google/callback', [ApiAuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
+Route::get('/email/verify/{id}/{hash}', [ApiAuthController::class, 'verifyEmail'])->middleware('signed')->name('verification.verify');
 
 Route::prefix('payment/sslcommerz')->name('sslcommerz.')->group(function () {
     Route::get('/checkout', [SslCommerzController::class, 'checkout'])->name('checkout');

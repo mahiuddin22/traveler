@@ -3,15 +3,19 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Mail\VerifyEmailMail;
 use App\Models\ActivityLog;
 use App\Models\ApiToken;
 use App\Models\User;
+use App\Rules\ValidRealEmail;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
 class AuthController extends Controller
@@ -44,6 +48,17 @@ class AuthController extends Controller
             return $this->error('Invalid credentials.', 401);
         }
 
+        if ($user->role === User::ROLE_USER && empty($user->google_id) && $user->email_verified_at === null) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Please verify your email address before signing in.',
+                'data' => [
+                    'requires_verification' => true,
+                    'email' => $user->email,
+                ],
+            ], 403);
+        }
+
         if ($request->hasSession()) {
             Auth::login($user);
         }
@@ -70,7 +85,7 @@ class AuthController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'email', 'max:150', 'unique:users,email'],
+            'email' => ['required', 'string', 'email:rfc', 'max:150', 'unique:users,email', new ValidRealEmail()],
             'password' => ['required', 'string', 'min:6', 'max:100'],
             'phone' => ['nullable', 'string', 'max:30'],
             'username' => ['nullable', 'string', 'alpha_dash', 'max:60', 'unique:users,username'],
@@ -87,17 +102,74 @@ class AuthController extends Controller
             'role' => User::ROLE_USER,
         ]);
 
-        if ($request->hasSession()) {
-            Auth::login($user);
-        }
-
-        $token = ApiToken::issueFor($user, 'register');
+        $this->sendVerificationEmail($user);
 
         return $this->success([
             'user' => $this->formatUser($user),
-            'token' => $token,
-            'token_type' => 'Bearer',
-        ], 'Account registered successfully.', 201)->withCookie(cookie('traveler_auth_token', $token, 60 * 24 * 30, '/', null, false, false));
+            'requires_verification' => true,
+        ], 'Account created! Please check your email to verify your account before signing in.', 201);
+    }
+
+    public function verifyEmail(Request $request, int $id, string $hash)
+    {
+        $user = User::findOrFail($id);
+
+        if (! hash_equals(sha1(strtolower($user->email)), $hash)) {
+            return redirect('/login?google_error=' . urlencode('Invalid email verification link.'));
+        }
+
+        if ($user->email_verified_at === null) {
+            $user->forceFill(['email_verified_at' => now()])->save();
+            ActivityLog::record(
+                'user.email_verified',
+                "{$user->name} ({$user->email}) verified their email address.",
+                $user,
+                'User',
+                $user->id,
+                $request->ip()
+            );
+        }
+
+        return redirect('/login?verified=1');
+    }
+
+    public function resendVerification(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'email' => ['required', 'email', 'max:150'],
+        ]);
+
+        $user = User::query()->where('email', strtolower(trim($validated['email'])))->first();
+
+        if (! $user) {
+            return $this->error('No account found with that email address.', 404);
+        }
+
+        if ($user->email_verified_at !== null) {
+            return $this->success(null, 'This email address is already verified. You can sign in now.');
+        }
+
+        $this->sendVerificationEmail($user);
+
+        return $this->success(null, 'Verification link sent! Please check your email inbox.');
+    }
+
+    private function sendVerificationEmail(User $user): void
+    {
+        $verificationUrl = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addHours(24),
+            [
+                'id' => $user->id,
+                'hash' => sha1(strtolower($user->email)),
+            ]
+        );
+
+        try {
+            Mail::to($user->email)->send(new VerifyEmailMail($user, $verificationUrl));
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     public function google(Request $request): JsonResponse
@@ -129,6 +201,7 @@ class AuthController extends Controller
             $user->forceFill([
                 'google_id' => $user->google_id ?? $profile['google_id'],
                 'avatar_url' => $user->avatar_url ?? $profile['avatar_url'],
+                'email_verified_at' => $user->email_verified_at ?? now(),
             ])->save();
         } else {
             $user = User::create([
@@ -140,6 +213,7 @@ class AuthController extends Controller
                 'avatar_url' => $profile['avatar_url'],
                 'role' => User::ROLE_USER,
             ]);
+            $user->forceFill(['email_verified_at' => now()])->save();
         }
 
         $token = ApiToken::issueFor($user, 'google');
@@ -311,6 +385,7 @@ class AuthController extends Controller
             $user->forceFill([
                 'google_id' => $user->google_id ?? $googleId,
                 'avatar_url' => $user->avatar_url ?: $avatar,
+                'email_verified_at' => $user->email_verified_at ?? now(),
             ])->save();
         } else {
             $user = User::create([
@@ -322,6 +397,7 @@ class AuthController extends Controller
                 'avatar_url' => $avatar,
                 'role' => User::ROLE_USER,
             ]);
+            $user->forceFill(['email_verified_at' => now()])->save();
         }
 
         $token = ApiToken::issueFor($user, 'google');

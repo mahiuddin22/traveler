@@ -142,6 +142,7 @@
                                     <th data-i18n="tbl_promo" class="pb-3 pr-3">Promo</th>
                                     <th data-i18n="tbl_final_total" class="pb-3 pr-3">Final Total</th>
                                     <th data-i18n="tbl_status" class="pb-3 pr-3">Status</th>
+                                    <th class="pb-3 pr-3">Tour Details</th>
                                     <th class="pb-3">Payment</th>
                                 </tr>
                             </thead>
@@ -237,6 +238,9 @@
 
             mobileList.innerHTML = slice.map((b) => {
                 const canPay = b.payment_status !== 'paid' && b.status !== 'cancelled';
+                const detailsUrl = b.tour_event?.slug
+                    ? '/events/' + encodeURIComponent(b.tour_event.slug)
+                    : (b.package?.slug ? '/packages/' + encodeURIComponent(b.package.slug) : '#');
                 return `
                 <div class="rounded-2xl border border-stone-200 p-4">
                     <div class="flex items-center justify-between">
@@ -248,17 +252,21 @@
                         <span>Date: ${formatDate(b.travel_date)}</span>
                         <span>Total: <strong>৳${Number(b.final_total).toLocaleString()}</strong></span>
                     </div>
-                    ${canPay ? `
-                        <div class="mt-3 flex flex-wrap gap-2">
+                    <div class="mt-3 flex flex-wrap items-center gap-2">
+                        <a href="${detailsUrl}" class="rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700">Tour Details &rarr;</a>
+                        ${canPay ? `
                             <a href="/payment/bkash/checkout?type=booking&id=${b.id}" class="rounded-lg bg-pink-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-pink-700">Pay bKash</a>
                             <a href="/payment/sslcommerz/checkout?type=booking&id=${b.id}" class="rounded-lg bg-sky-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-sky-700">Pay SSLCommerz</a>
-                        </div>
-                    ` : `<p class="mt-2 text-[11px] font-semibold text-emerald-700">Paid via ${escapeHtml(b.payment_method || 'gateway')}</p>`}
+                        ` : `<span class="text-[11px] font-semibold text-emerald-700">Paid via ${escapeHtml(b.payment_method || 'gateway')}</span>`}
+                    </div>
                 </div>
             `}).join('');
 
             tableBody.innerHTML = slice.map((b) => {
                 const canPay = b.payment_status !== 'paid' && b.status !== 'cancelled';
+                const detailsUrl = b.tour_event?.slug
+                    ? '/events/' + encodeURIComponent(b.tour_event.slug)
+                    : (b.package?.slug ? '/packages/' + encodeURIComponent(b.package.slug) : '#');
                 return `
                 <tr>
                     <td class="py-3 pr-3 font-mono font-semibold text-slate-900">${escapeHtml(b.booking_code || ('TRV-' + b.id))}</td>
@@ -268,9 +276,12 @@
                     <td class="py-3 pr-3">${b.promo_code ? `<span class="rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">${escapeHtml(b.promo_code)}</span>` : '—'}</td>
                     <td class="py-3 pr-3 font-bold text-slate-900">৳${Number(b.final_total).toLocaleString()}</td>
                     <td class="py-3 pr-3"><span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${statusBadgeClass(b.status)}">${escapeHtml(b.status)}</span></td>
+                    <td class="py-3 pr-3">
+                        <a href="${detailsUrl}" class="inline-flex items-center whitespace-nowrap rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700">Details &rarr;</a>
+                    </td>
                     <td class="py-3">
                         ${canPay ? `
-                            <div class="flex flex-wrap gap-1.5">
+                            <div class="flex flex-wrap gap-1.5 whitespace-nowrap">
                                 <a href="/payment/bkash/checkout?type=booking&id=${b.id}" class="rounded-lg bg-pink-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-pink-700">bKash</a>
                                 <a href="/payment/sslcommerz/checkout?type=booking&id=${b.id}" class="rounded-lg bg-sky-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-sky-700">SSLCommerz</a>
                             </div>

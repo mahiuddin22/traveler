@@ -22,7 +22,7 @@ class DashboardController extends Controller
         $user = $request->user();
 
         $bookings = Booking::query()
-            ->with(['package:id,destination_id,title,slug', 'package.destination:id,name'])
+            ->with(['package:id,destination_id,title,slug', 'package.destination:id,name', 'tourEvent:id,title,slug'])
             ->where('user_id', $user->id)
             ->latest()
             ->get();

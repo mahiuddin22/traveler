@@ -16,6 +16,7 @@ class SiteSetting extends Model
             'site_logo_url' => '',
             'site_favicon_url' => '',
             'default_locale' => 'en',
+            'show_demo_login' => '1',
             'site_tagline' => 'Curated Luxury & Eco Journeys Across Bangladesh',
             'template_theme' => 'emerald-editorial',
             'front_primary_color' => '#059669',

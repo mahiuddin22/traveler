@@ -1665,7 +1665,7 @@
                 }
                 window.TravelerAuth.clearSession();
                 dropdown?.classList.add('hidden');
-                window.location.href = '/';
+                window.location.href = '/login';
             });
 
             // Track user time spent on site (excluding admin)

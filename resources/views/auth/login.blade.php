@@ -21,6 +21,11 @@
             </div>
 
             <p id="auth-alert" class="mt-4 hidden rounded-2xl px-3.5 py-2.5 text-xs"></p>
+            <div id="resend-verification-wrap" class="mt-2 hidden text-center">
+                <button id="resend-verification-btn" type="button" class="text-xs font-semibold text-emerald-700 underline hover:text-emerald-800">
+                    Resend verification email
+                </button>
+            </div>
 
             {{-- Login Form --}}
             <form id="login-form" class="mt-5 space-y-4">
@@ -104,6 +109,28 @@
                     Google sign-in is available for tourist accounts only.
                 </p>
             </div>
+
+            @if (($siteSettings['show_demo_login'] ?? '1') === '1')
+                <div id="demo-login-box" class="mt-5 rounded-2xl border border-stone-200 bg-stone-50/80 p-3.5">
+                    <p class="text-center text-[11px] font-semibold uppercase tracking-wider text-slate-500">One-Click Demo Access</p>
+                    <div class="mt-2.5 grid grid-cols-2 gap-2">
+                        <button
+                            type="button"
+                            onclick="loginWithDemo('arafat@traveler.test', 'password')"
+                            class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 transition hover:bg-emerald-100"
+                        >
+                            Demo User
+                        </button>
+                        <button
+                            type="button"
+                            onclick="loginWithDemo('admin@traveler.test', 'password')"
+                            class="rounded-xl border border-slate-300 bg-slate-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-slate-800"
+                        >
+                            Demo Admin
+                        </button>
+                    </div>
+                </div>
+            @endif
         </div>
     </section>
 
@@ -127,12 +154,14 @@
             const tabLogin = document.getElementById('tab-login');
             const tabRegister = document.getElementById('tab-register');
             const alertEl = document.getElementById('auth-alert');
+            const demoBox = document.getElementById('demo-login-box');
 
             alertEl.classList.add('hidden');
 
             if (tab === 'register') {
                 loginForm.classList.add('hidden');
                 registerForm.classList.remove('hidden');
+                demoBox?.classList.add('hidden');
                 tabRegister.classList.add('bg-white', 'text-slate-900', 'shadow-xs');
                 tabRegister.classList.remove('text-slate-500');
                 tabLogin.classList.remove('bg-white', 'text-slate-900', 'shadow-xs');
@@ -140,6 +169,7 @@
             } else {
                 registerForm.classList.add('hidden');
                 loginForm.classList.remove('hidden');
+                demoBox?.classList.remove('hidden');
                 tabLogin.classList.add('bg-white', 'text-slate-900', 'shadow-xs');
                 tabLogin.classList.remove('text-slate-500');
                 tabRegister.classList.remove('bg-white', 'text-slate-900', 'shadow-xs');
@@ -159,7 +189,9 @@
             if (googleBtn && params.get('redirect')) {
                 googleBtn.href = "{{ route('auth.google') }}?redirect=" + encodeURIComponent(getSafeRedirectTarget());
             }
-            if (params.get('google_error')) {
+            if (params.get('verified') === '1') {
+                showAuthAlert('Email verified successfully! You can now sign in.', false);
+            } else if (params.get('google_error')) {
                 showAuthAlert(params.get('google_error'), true);
             } else if ("{{ session('google_error') }}") {
                 showAuthAlert("{{ session('google_error') }}", true);
@@ -173,8 +205,30 @@
             }
         });
 
+        function loginWithDemo(identifier, password) {
+            switchAuthTab('login');
+            document.getElementById('login-identifier').value = identifier;
+            document.getElementById('login-password').value = password;
+            document.getElementById('login-form')?.requestSubmit();
+        }
+
+        let pendingVerificationEmail = '';
+
+        document.getElementById('resend-verification-btn')?.addEventListener('click', async () => {
+            const email = pendingVerificationEmail || document.getElementById('login-identifier').value.trim();
+            if (!email) return;
+            const res = await fetch('/api/auth/resend-verification', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify({ email })
+            });
+            const json = await res.json();
+            showAuthAlert(json.message || 'Verification email sent.', !json.success);
+        });
+
         document.getElementById('login-form')?.addEventListener('submit', async (e) => {
             e.preventDefault();
+            document.getElementById('resend-verification-wrap')?.classList.add('hidden');
             const res = await fetch('/api/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -186,6 +240,10 @@
             const json = await res.json();
             if (!json.success) {
                 showAuthAlert(json.message || 'Sign in failed.');
+                if (json.data?.requires_verification) {
+                    pendingVerificationEmail = json.data.email || '';
+                    document.getElementById('resend-verification-wrap')?.classList.remove('hidden');
+                }
                 return;
             }
             window.TravelerAuth.setSession(json.data.token, json.data.user);
@@ -195,12 +253,13 @@
 
         document.getElementById('register-form')?.addEventListener('submit', async (e) => {
             e.preventDefault();
+            const email = document.getElementById('reg-email').value.trim();
             const res = await fetch('/api/auth/register', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
                 body: JSON.stringify({
                     name: document.getElementById('reg-name').value.trim(),
-                    email: document.getElementById('reg-email').value.trim(),
+                    email,
                     phone: document.getElementById('reg-phone').value.trim() || null,
                     password: document.getElementById('reg-password').value
                 })
@@ -208,6 +267,14 @@
             const json = await res.json();
             if (!json.success) {
                 showAuthAlert(json.message || 'Registration failed.');
+                return;
+            }
+            if (json.data?.requires_verification) {
+                pendingVerificationEmail = email;
+                switchAuthTab('login');
+                document.getElementById('login-identifier').value = email;
+                showAuthAlert(json.message || 'Account created! Please check your email to verify your account before signing in.', false);
+                document.getElementById('resend-verification-wrap')?.classList.remove('hidden');
                 return;
             }
             window.TravelerAuth.setSession(json.data.token, json.data.user);

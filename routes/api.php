@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('auth')->group(function (): void {
     Route::post('/login', [AuthController::class, 'login']);
     Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/resend-verification', [AuthController::class, 'resendVerification']);
     Route::post('/google', [AuthController::class, 'google']);
 
     Route::middleware('auth.api')->group(function (): void {
@@ -32,7 +33,7 @@ Route::post('/promos/validate', [PromoController::class, 'validateCode'])->middl
 Route::get('/dashboard', DashboardController::class)->middleware('auth.api');
 
 Route::get('/bookings', [BookingController::class, 'index'])->middleware('optional.auth.api');
-Route::post('/bookings', [BookingController::class, 'store'])->middleware('optional.auth.api');
+Route::post('/bookings', [BookingController::class, 'store'])->middleware('auth.api');
 
 Route::get('/site-data', [PublicFeatureController::class, 'siteData']);
 Route::post('/newsletter/subscribe', [PublicFeatureController::class, 'subscribeNewsletter'])->middleware('optional.auth.api');
@@ -138,7 +139,7 @@ Route::prefix('v1')->group(function (): void {
         ->middleware('optional.auth.api');
 
     Route::get('/bookings', [BookingController::class, 'index'])->middleware('optional.auth.api');
-    Route::post('/bookings', [BookingController::class, 'store'])->middleware('optional.auth.api');
+    Route::post('/bookings', [BookingController::class, 'store'])->middleware('auth.api');
 
     Route::get('/reviews', [ReviewController::class, 'index']);
     Route::post('/reviews', [ReviewController::class, 'store'])->middleware('optional.auth.api');

@@ -2,20 +2,26 @@
 
 namespace Tests\Feature;
 
+use App\Mail\BookingConfirmedMail;
+use App\Mail\VerifyEmailMail;
 use App\Models\Destination;
 use App\Models\Package;
 use App\Models\Promo;
 use App\Models\TourEvent;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class AuthAndPromoApiTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function test_user_can_register_and_fetch_and_update_me(): void
+    public function test_user_can_register_verify_email_and_fetch_and_update_me(): void
     {
+        Mail::fake();
+
         $registerResponse = $this->postJson('/api/auth/register', [
             'name' => 'Sadia Islam',
             'email' => 'sadia.test@traveler.test',
@@ -28,9 +34,27 @@ class AuthAndPromoApiTest extends TestCase
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.user.email', 'sadia.test@traveler.test')
             ->assertJsonPath('data.user.phone', '+8801711000099')
-            ->assertJsonStructure(['success', 'message', 'data' => ['user', 'token', 'token_type']]);
+            ->assertJsonPath('data.requires_verification', true);
 
-        $token = $registerResponse->json('data.token');
+        Mail::assertSent(VerifyEmailMail::class, fn (VerifyEmailMail $mail) => $mail->hasTo('sadia.test@traveler.test'));
+
+        $this->postJson('/api/auth/login', [
+            'identifier' => 'sadia.test@traveler.test',
+            'password' => 'secret123',
+        ])->assertStatus(403)->assertJsonPath('data.requires_verification', true);
+
+        $userId = $registerResponse->json('data.user.id');
+        $verifyUrl = URL::temporarySignedRoute('verification.verify', now()->addHour(), [
+            'id' => $userId,
+            'hash' => sha1('sadia.test@traveler.test'),
+        ]);
+
+        $this->get($verifyUrl)->assertRedirect('/login?verified=1');
+
+        $token = $this->postJson('/api/auth/login', [
+            'identifier' => 'sadia.test@traveler.test',
+            'password' => 'secret123',
+        ])->assertOk()->json('data.token');
 
         $this->withHeader('Authorization', 'Bearer ' . $token)
             ->getJson('/api/auth/me')
@@ -51,6 +75,21 @@ class AuthAndPromoApiTest extends TestCase
             ->assertJsonPath('data.user.avatar_url', 'https://example.com/avatar.png');
     }
 
+    public function test_fake_or_disposable_email_is_rejected_on_register(): void
+    {
+        $this->postJson('/api/auth/register', [
+            'name' => 'Fake User',
+            'email' => 'fakeuser@mailinator.com',
+            'password' => 'secret123',
+        ])->assertStatus(422)->assertJsonPath('success', false);
+
+        $this->postJson('/api/auth/register', [
+            'name' => 'Example User',
+            'email' => 'test@example.com',
+            'password' => 'secret123',
+        ])->assertStatus(422)->assertJsonPath('success', false);
+    }
+
     public function test_login_supports_username_for_admin_only_and_email_for_user(): void
     {
         $admin = User::create([
@@ -68,6 +107,7 @@ class AuthAndPromoApiTest extends TestCase
             'password_hash' => 'userpass123',
             'role' => User::ROLE_USER,
         ]);
+        $user->forceFill(['email_verified_at' => now()])->save();
 
         // Admin can login with username
         $this->postJson('/api/auth/login', [
@@ -128,6 +168,7 @@ class AuthAndPromoApiTest extends TestCase
             'password_hash' => 'userpass123',
             'role' => User::ROLE_USER,
         ]);
+        $targetUser->forceFill(['email_verified_at' => now()])->save();
 
         $destination = Destination::create([
             'name' => 'Test Beach',
@@ -228,6 +269,7 @@ class AuthAndPromoApiTest extends TestCase
             'password_hash' => 'userpass123',
             'role' => User::ROLE_USER,
         ]);
+        $user->forceFill(['email_verified_at' => now()])->save();
 
         $destination = Destination::create([
             'name' => 'Dash Hills',
@@ -295,7 +337,8 @@ class AuthAndPromoApiTest extends TestCase
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.overview.total_trips', 1)
             ->assertJsonPath('data.overview.active_bookings', 1)
-            ->assertJsonPath('data.bookings.0.booking_code', $bookingCode);
+            ->assertJsonPath('data.bookings.0.booking_code', $bookingCode)
+            ->assertJsonPath('data.bookings.0.tour_event.slug', $tourEvent->slug);
     }
 
     public function test_admin_can_access_admin_console_even_with_stale_user_session(): void
@@ -392,7 +435,22 @@ class AuthAndPromoApiTest extends TestCase
             'status' => 'upcoming',
         ]);
 
-        $bookingRes = $this->postJson('/api/bookings', [
+        $tourist = User::create([
+            'name' => 'Bkash User',
+            'username' => 'bkash_user_test',
+            'email' => 'bkash.user@traveler.test',
+            'password_hash' => 'userpass123',
+            'role' => User::ROLE_USER,
+        ]);
+        $tourist->forceFill(['email_verified_at' => now()])->save();
+
+        $touristToken = $this->postJson('/api/auth/login', [
+            'identifier' => $tourist->email,
+            'password' => 'userpass123',
+        ])->assertOk()->json('data.token');
+
+        $bookingRes = $this->withHeader('Authorization', 'Bearer ' . $touristToken)
+            ->postJson('/api/bookings', [
             'package_id' => $package->id,
             'tour_event_id' => $tourEvent->id,
             'traveler_name' => 'Bkash Traveler',
@@ -408,6 +466,8 @@ class AuthAndPromoApiTest extends TestCase
         $bookingId = $bookingRes->json('data.id');
         $this->assertStringContainsString('/payment/bkash/checkout', (string) $bookingRes->json('data.payment_url'));
 
+        Mail::fake();
+
         $this->post('/payment/bkash/success?type=booking&id=' . $bookingId)
             ->assertRedirect('/dashboard?payment=success');
 
@@ -417,6 +477,8 @@ class AuthAndPromoApiTest extends TestCase
             'payment_status' => 'paid',
             'status' => 'confirmed',
         ]);
+
+        Mail::assertSent(BookingConfirmedMail::class, fn (BookingConfirmedMail $mail) => $mail->booking->id === $bookingId);
 
         $prebookRes = $this->postJson('/api/prebookings', [
             'package_id' => $package->id,
@@ -429,5 +491,77 @@ class AuthAndPromoApiTest extends TestCase
             ->assertJsonPath('data.payment_status', 'pending_gateway');
 
         $this->assertStringContainsString('/payment/bkash/checkout', (string) $prebookRes->json('data.payment_url'));
+    }
+
+    public function test_guest_cannot_book_event_without_login(): void
+    {
+        $destination = Destination::create([
+            'name' => 'Bandarban',
+            'slug' => 'bandarban-guest-test',
+            'region' => 'Chittagong',
+            'is_featured' => false,
+        ]);
+
+        $package = Package::create([
+            'destination_id' => $destination->id,
+            'title' => 'Bandarban Trek',
+            'slug' => 'bandarban-trek-guest-test',
+            'duration_days' => 2,
+            'price_per_person' => 3000,
+            'max_group_size' => 15,
+            'is_active' => true,
+        ]);
+
+        $tourEvent = TourEvent::create([
+            'package_id' => $package->id,
+            'title' => 'Bandarban Batch',
+            'slug' => 'bandarban-batch-guest-test',
+            'starts_at' => now()->addDays(4),
+            'ends_at' => now()->addDays(6),
+            'price_per_person' => 3000,
+            'total_seats' => 15,
+            'is_active' => true,
+            'status' => 'upcoming',
+        ]);
+
+        $this->postJson('/api/bookings', [
+            'package_id' => $package->id,
+            'tour_event_id' => $tourEvent->id,
+            'traveler_name' => 'Guest Traveler',
+            'travel_date' => now()->addDays(4)->toDateString(),
+            'travelers_count' => 1,
+            'payment_method' => 'cash',
+            'agreed_terms' => true,
+        ])->assertStatus(401);
+    }
+
+    public function test_admin_can_toggle_demo_login_visibility_on_login_page(): void
+    {
+        $admin = User::create([
+            'name' => 'Demo Toggle Admin',
+            'username' => 'demo_toggle_admin',
+            'email' => 'demo.toggle@traveler.test',
+            'password_hash' => 'adminpass123',
+            'role' => User::ROLE_ADMIN,
+        ]);
+
+        $adminToken = $this->postJson('/api/auth/login', [
+            'identifier' => $admin->email,
+            'password' => 'adminpass123',
+        ])->assertOk()->json('data.token');
+
+        $this->get('/login')->assertOk()->assertSee('One-Click Demo Access');
+
+        $this->withHeader('Authorization', 'Bearer ' . $adminToken)
+            ->postJson('/api/admin/settings', ['show_demo_login' => '0'])
+            ->assertOk()
+            ->assertJsonPath('data.show_demo_login', '0');
+
+        $this->get('/login')->assertOk()->assertDontSee('One-Click Demo Access');
+
+        $this->withHeader('Authorization', 'Bearer ' . $adminToken)
+            ->postJson('/api/admin/settings', ['show_demo_login' => '1'])
+            ->assertOk()
+            ->assertJsonPath('data.show_demo_login', '1');
     }
 }

@@ -863,6 +863,16 @@
                         <div><label data-i18n="lbl_whatsapp" class="font-medium">WhatsApp Number</label><input id="set-whatsapp" type="text" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
                         <div><label data-i18n="lbl_office_address" class="font-medium">Office Address</label><input id="set-address" type="text" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></div>
                         <div class="sm:col-span-2"><label data-i18n="lbl_footer_about" class="font-medium">Footer About Text</label><textarea id="set-footer-about" rows="2" class="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2"></textarea></div>
+                        <div class="sm:col-span-2 flex items-center justify-between gap-4 rounded-2xl border border-stone-200 bg-stone-50 p-4">
+                            <div>
+                                <p class="font-semibold text-slate-800">One-Click Demo Login Buttons</p>
+                                <p class="text-[11px] text-slate-500">Show Demo User &amp; Demo Admin quick-login buttons on the login page. Turn off in production.</p>
+                            </div>
+                            <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2 font-semibold text-slate-800">
+                                <input id="set-show-demo-login" type="checkbox" class="h-4 w-4 accent-emerald-600">
+                                <span>Show on Login</span>
+                            </label>
+                        </div>
                     </div>
 
                     {{-- SUB-TAB 2: FRONTEND THEME --}}
@@ -878,10 +888,10 @@
                                 </div>
                             </div>
                             <div class="mt-3 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
-                                <div><label data-i18n="lbl_primary_color" class="font-medium">Primary Color</label><input id="set-front-primary" type="color" oninput="previewFrontTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
-                                <div><label data-i18n="lbl_page_bg" class="font-medium">Page Background</label><input id="set-front-bg" type="color" oninput="previewFrontTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
-                                <div><label data-i18n="lbl_header_color" class="font-medium">Header Color</label><input id="set-front-header" type="color" oninput="previewFrontTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
-                                <div><label data-i18n="lbl_text_color" class="font-medium">Text Color</label><input id="set-front-text" type="color" oninput="previewFrontTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
+                                <div><label data-i18n="lbl_primary_color" class="font-medium">Primary Color</label><input id="set-front-primary" type="color" value="#059669" oninput="previewFrontTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
+                                <div><label data-i18n="lbl_page_bg" class="font-medium">Page Background</label><input id="set-front-bg" type="color" value="#fafaf9" oninput="previewFrontTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
+                                <div><label data-i18n="lbl_header_color" class="font-medium">Header Color</label><input id="set-front-header" type="color" value="#ffffff" oninput="previewFrontTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
+                                <div><label data-i18n="lbl_text_color" class="font-medium">Text Color</label><input id="set-front-text" type="color" value="#1e293b" oninput="previewFrontTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
                                 <div>
                                     <label data-i18n="lbl_font_family" class="font-medium">Font Family</label>
                                     <select id="set-front-font" onchange="previewFrontTheme()" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-2.5 py-2">
@@ -925,11 +935,11 @@
                                 </div>
                             </div>
                             <div class="mt-3 grid gap-3 sm:grid-cols-3 lg:grid-cols-7">
-                                <div><label data-i18n="lbl_sidebar_bg" class="font-medium">Sidebar BG</label><input id="set-admin-sidebar" type="color" oninput="previewAdminTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
-                                <div><label data-i18n="lbl_sidebar_text" class="font-medium">Sidebar Text</label><input id="set-admin-sidebar-text" type="color" oninput="previewAdminTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
-                                <div><label data-i18n="lbl_workspace_bg" class="font-medium">Workspace BG</label><input id="set-admin-bg" type="color" oninput="previewAdminTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
-                                <div><label data-i18n="lbl_top_header_bg" class="font-medium">Top Header BG</label><input id="set-admin-header" type="color" oninput="previewAdminTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
-                                <div><label data-i18n="lbl_text_color" class="font-medium">Text Color</label><input id="set-admin-text" type="color" oninput="previewAdminTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
+                                <div><label data-i18n="lbl_sidebar_bg" class="font-medium">Sidebar BG</label><input id="set-admin-sidebar" type="color" value="#ffffff" oninput="previewAdminTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
+                                <div><label data-i18n="lbl_sidebar_text" class="font-medium">Sidebar Text</label><input id="set-admin-sidebar-text" type="color" value="#1e293b" oninput="previewAdminTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
+                                <div><label data-i18n="lbl_workspace_bg" class="font-medium">Workspace BG</label><input id="set-admin-bg" type="color" value="#f8fafc" oninput="previewAdminTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
+                                <div><label data-i18n="lbl_top_header_bg" class="font-medium">Top Header BG</label><input id="set-admin-header" type="color" value="#ffffff" oninput="previewAdminTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
+                                <div><label data-i18n="lbl_text_color" class="font-medium">Text Color</label><input id="set-admin-text" type="color" value="#0f172a" oninput="previewAdminTheme()" class="mt-1 h-9 w-full rounded-xl border border-stone-200 px-1 py-1"></div>
                                 <div>
                                     <label data-i18n="lbl_font_family" class="font-medium">Font Family</label>
                                     <select id="set-admin-font" onchange="previewAdminTheme()" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-2.5 py-2">
@@ -980,7 +990,7 @@
                     </div>
 
                     {{-- SUB-TAB 5: PAYMENT & GOOGLE INTEGRATIONS (.ENV) --}}
-                    <div id="settings-panel-integrations" class="settings-subtab-panel hidden grid gap-5 lg:grid-cols-2">
+                    <div id="settings-panel-integrations" class="settings-subtab-panel hidden grid gap-5 lg:grid-cols-3">
                         <div class="rounded-2xl border border-sky-200 bg-sky-50/40 p-4 space-y-3">
                             <div class="flex items-center justify-between">
                                 <div>
@@ -1775,10 +1785,13 @@
             window.TravelerToast?.('Cancellation policy synced to Terms & Conditions! Click Save Site Settings to persist.', 'success');
         }
 
+        let adminSettingsLoaded = false;
+
         async function loadAdminSettings() {
             const res = await fetch('/api/admin/settings', { headers: apiHeaders() });
             const json = await res.json();
             if (!json.success) return;
+            adminSettingsLoaded = true;
             const s = json.data;
             document.getElementById('set-banner-enabled').checked = s.banner_enabled === '1';
             document.getElementById('set-banner-badge').value = s.banner_badge || '';
@@ -1801,6 +1814,7 @@
 
             document.getElementById('set-template').value = s.template_theme || 'emerald-editorial';
             document.getElementById('set-default-locale').value = s.default_locale || 'en';
+            document.getElementById('set-show-demo-login').checked = (s.show_demo_login ?? '1') === '1';
             document.getElementById('set-site-name').value = s.site_name || '';
             document.getElementById('set-site-logo').value = s.site_logo_url || '';
             syncImageNameDisplay('set-site-logo');
@@ -2727,6 +2741,13 @@
 
         document.getElementById('admin-site-form')?.addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (!adminSettingsLoaded) {
+                await loadAdminSettings();
+                if (!adminSettingsLoaded) {
+                    window.TravelerToast?.('Please wait for settings to load before saving.', 'error');
+                    return;
+                }
+            }
             const fb = document.getElementById('site-settings-feedback');
             const theme = document.getElementById('set-template').value;
             const adminSidebar = document.getElementById('set-admin-sidebar').value;
@@ -2740,6 +2761,7 @@
             const r = await adminSubmit('/api/admin/settings', 'POST', {
                 template_theme: theme,
                 default_locale: document.getElementById('set-default-locale').value,
+                show_demo_login: document.getElementById('set-show-demo-login').checked ? '1' : '0',
                 site_name: document.getElementById('set-site-name').value.trim(),
                 site_logo_url: document.getElementById('set-site-logo').value.trim(),
                 site_favicon_url: document.getElementById('set-site-favicon').value.trim(),

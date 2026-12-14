@@ -18,6 +18,7 @@ class UserSeeder extends Seeder
                 'phone' => '+8801700000001',
                 'whatsapp_number' => '+8801700000001',
                 'role' => User::ROLE_ADMIN,
+                'email_verified_at' => now(),
             ]
         );
 
@@ -30,6 +31,7 @@ class UserSeeder extends Seeder
                 'phone' => '+8801700000002',
                 'whatsapp_number' => '+8801700000002',
                 'role' => User::ROLE_USER,
+                'email_verified_at' => now(),
             ]
         );
 
@@ -42,6 +44,7 @@ class UserSeeder extends Seeder
                 'phone' => '+8801700000003',
                 'whatsapp_number' => '+8801700000003',
                 'role' => User::ROLE_USER,
+                'email_verified_at' => now(),
             ]
         );
     }

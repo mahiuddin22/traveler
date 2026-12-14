@@ -242,27 +242,27 @@
                                 </div>
                                 <div>
                                     <label data-i18n="pay_method_label" class="block font-semibold text-slate-700">Payment Method</label>
-                                    <div class="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-3">
-                                        <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-white px-2.5 py-2 transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
-                                            <input type="radio" name="pb_payment_method" value="sslcommerz" checked class="accent-emerald-600">
-                                            <div>
-                                                <span class="block font-bold text-slate-800">SSLCommerz</span>
-                                                <span class="block text-[10px] text-slate-500">Card / Bank</span>
-                                            </div>
+                                    <div class="mt-1 grid grid-cols-1 gap-2">
+                                        <label class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2 transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                                            <span class="flex items-center gap-2">
+                                                <input type="radio" name="pb_payment_method" value="sslcommerz" checked class="accent-emerald-600">
+                                                <span class="font-bold text-slate-800">SSLCommerz</span>
+                                            </span>
+                                            <span class="text-[10px] font-medium text-slate-500">Card / Bank</span>
                                         </label>
-                                        <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-white px-2.5 py-2 transition has-[:checked]:border-pink-600 has-[:checked]:bg-pink-50">
-                                            <input type="radio" name="pb_payment_method" value="bkash" class="accent-pink-600">
-                                            <div>
-                                                <span class="block font-bold text-pink-700">bKash</span>
-                                                <span class="block text-[10px] text-slate-500">bKash Wallet</span>
-                                            </div>
+                                        <label class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2 transition has-[:checked]:border-pink-600 has-[:checked]:bg-pink-50">
+                                            <span class="flex items-center gap-2">
+                                                <input type="radio" name="pb_payment_method" value="bkash" class="accent-pink-600">
+                                                <span class="font-bold text-pink-700">bKash</span>
+                                            </span>
+                                            <span class="text-[10px] font-medium text-pink-600">bKash Wallet</span>
                                         </label>
-                                        <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-white px-2.5 py-2 transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
-                                            <input type="radio" name="pb_payment_method" value="cash" class="accent-emerald-600">
-                                            <div>
-                                                <span data-i18n="pay_cash" class="block font-bold text-slate-800">Pay Cash</span>
-                                                <span class="block text-[10px] text-slate-500">On Arrival</span>
-                                            </div>
+                                        <label class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2 transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                                            <span class="flex items-center gap-2">
+                                                <input type="radio" name="pb_payment_method" value="cash" class="accent-emerald-600">
+                                                <span data-i18n="pay_cash" class="font-bold text-slate-800">Pay Cash</span>
+                                            </span>
+                                            <span class="text-[10px] font-medium text-slate-500">On Arrival</span>
                                         </label>
                                     </div>
                                 </div>

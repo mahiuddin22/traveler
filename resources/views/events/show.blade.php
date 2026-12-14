@@ -143,27 +143,27 @@
                         </div>
                         <div>
                             <label data-i18n="pay_method_label" class="block font-semibold text-slate-700">Payment Method</label>
-                            <div class="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
-                                <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2.5 transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/70">
-                                    <input type="radio" name="ev_payment_method" value="sslcommerz" checked class="accent-emerald-600">
-                                    <div>
-                                        <span class="block font-bold text-slate-800">SSLCommerz</span>
-                                        <span class="block text-[10px] text-slate-500">Card / Nagad / Bank</span>
-                                    </div>
+                            <div class="mt-1.5 grid grid-cols-1 gap-2">
+                                <label class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2.5 transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/70">
+                                    <span class="flex items-center gap-2.5">
+                                        <input type="radio" name="ev_payment_method" value="sslcommerz" checked class="accent-emerald-600">
+                                        <span class="font-bold text-slate-800">SSLCommerz</span>
+                                    </span>
+                                    <span class="text-[10px] font-medium text-slate-500">Card / Nagad / Bank</span>
                                 </label>
-                                <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2.5 transition has-[:checked]:border-pink-600 has-[:checked]:bg-pink-50/70">
-                                    <input type="radio" name="ev_payment_method" value="bkash" class="accent-pink-600">
-                                    <div>
-                                        <span class="block font-bold text-pink-700">bKash</span>
-                                        <span class="block text-[10px] text-slate-500">bKash Wallet</span>
-                                    </div>
+                                <label class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2.5 transition has-[:checked]:border-pink-600 has-[:checked]:bg-pink-50/70">
+                                    <span class="flex items-center gap-2.5">
+                                        <input type="radio" name="ev_payment_method" value="bkash" class="accent-pink-600">
+                                        <span class="font-bold text-pink-700">bKash</span>
+                                    </span>
+                                    <span class="text-[10px] font-medium text-pink-600">bKash Wallet</span>
                                 </label>
-                                <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2.5 transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/70">
-                                    <input type="radio" name="ev_payment_method" value="cash" class="accent-emerald-600">
-                                    <div>
-                                        <span data-i18n="pay_cash" class="block font-bold text-slate-800">Pay Cash</span>
-                                        <span class="block text-[10px] text-slate-500">At Counter / Arrival</span>
-                                    </div>
+                                <label class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2.5 transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/70">
+                                    <span class="flex items-center gap-2.5">
+                                        <input type="radio" name="ev_payment_method" value="cash" class="accent-emerald-600">
+                                        <span data-i18n="pay_cash" class="font-bold text-slate-800">Pay Cash</span>
+                                    </span>
+                                    <span class="text-[10px] font-medium text-slate-500">At Counter / Arrival</span>
                                 </label>
                             </div>
                         </div>
@@ -204,7 +204,7 @@
 
                         <p id="ev-booking-feedback" class="hidden rounded-xl px-3 py-2 text-xs"></p>
 
-                        <button type="submit" @disabled($remaining <= 0) data-i18n="ev_btn_book" class="btn-brand w-full rounded-xl py-3 text-sm font-semibold shadow-xs transition disabled:opacity-50">
+                        <button id="ev-submit-btn" type="submit" @disabled($remaining <= 0) data-i18n="ev_btn_book" class="btn-brand w-full rounded-xl py-3 text-sm font-semibold shadow-xs transition disabled:opacity-50">
                             {{ $remaining > 0 ? 'Confirm & Book Event' : 'Event Sold Out' }}
                         </button>
                     </form>
@@ -253,6 +253,11 @@
                     }),
                 });
                 const json = await res.json();
+                if (res.status === 401) {
+                    window.TravelerAuth?.clearSession();
+                    redirectToLoginForBooking();
+                    return;
+                }
                 if (!res.ok || !json.success) {
                     evDiscount = 0;
                     msg.textContent = json.message || 'Invalid promo code.';
@@ -278,8 +283,24 @@
             updateEventTotals();
         });
 
+        function redirectToLoginForBooking() {
+            const target = window.location.pathname + window.location.search;
+            window.location.href = '/login?redirect=' + encodeURIComponent(target);
+        }
+
+        document.getElementById('ev-submit-btn')?.addEventListener('click', (e) => {
+            if (!window.TravelerAuth?.isLoggedIn()) {
+                e.preventDefault();
+                redirectToLoginForBooking();
+            }
+        });
+
         document.getElementById('event-booking-form')?.addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (!window.TravelerAuth?.isLoggedIn()) {
+                redirectToLoginForBooking();
+                return;
+            }
             const fb = document.getElementById('ev-booking-feedback');
             const agreed = document.getElementById('ev-agree-terms')?.checked;
             if (!agreed) {
@@ -341,6 +362,11 @@
                     }),
                 });
                 const json = await res.json();
+                if (res.status === 401) {
+                    window.TravelerAuth?.clearSession();
+                    redirectToLoginForBooking();
+                    return;
+                }
                 if (!res.ok || !json.success) {
                     fb.textContent = json.message || 'Could not complete event booking.';
                     fb.className = 'rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-700';

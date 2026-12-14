@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Mail\BookingConfirmedMail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 #[Fillable([
@@ -70,6 +72,34 @@ class Booking extends Model
                 (float) $booking->discount_amount,
             );
         });
+
+        static::created(function (Booking $booking): void {
+            if ($booking->status === 'confirmed') {
+                $booking->sendConfirmationEmail();
+            }
+        });
+
+        static::updated(function (Booking $booking): void {
+            if ($booking->wasChanged('status') && $booking->status === 'confirmed') {
+                $booking->sendConfirmationEmail();
+            }
+        });
+    }
+
+    public function sendConfirmationEmail(): void
+    {
+        $this->loadMissing(['package', 'tourEvent', 'user']);
+        $recipient = $this->traveler_email ?: $this->user?->email;
+
+        if (! $recipient || ! filter_var($recipient, FILTER_VALIDATE_EMAIL)) {
+            return;
+        }
+
+        try {
+            Mail::to($recipient)->send(new BookingConfirmedMail($this));
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     public static function computeFinalTotal(
