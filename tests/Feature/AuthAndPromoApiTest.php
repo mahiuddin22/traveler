@@ -585,4 +585,27 @@ class AuthAndPromoApiTest extends TestCase
 
         $this->get('/')->assertOk()->assertSee('fill="#ef4444"', false);
     }
+
+    public function test_frontpanel_site_data_and_v1_events_endpoints(): void
+    {
+        $this->getJson('/api/site-data')
+            ->assertOk()
+            ->assertJsonStructure([
+                'success',
+                'message',
+                'data' => [
+                    'settings',
+                    'limited_offers',
+                    'notices',
+                    'destinations',
+                    'packages',
+                    'tour_events',
+                    'reviews',
+                    'gallery',
+                ],
+            ]);
+
+        $this->getJson('/api/v1/events')->assertOk()->assertJsonPath('success', true);
+        $this->getJson('/api/v1/gallery')->assertOk()->assertJsonPath('success', true);
+    }
 }

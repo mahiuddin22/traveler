@@ -5,13 +5,16 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\ContactInquiry;
+use App\Models\Destination;
 use App\Models\LimitedOffer;
 use App\Models\MediaItem;
 use App\Models\NewsletterSubscriber;
 use App\Models\Notice;
 use App\Models\Package;
 use App\Models\PreBooking;
+use App\Models\Review;
 use App\Models\SiteSetting;
+use App\Models\TourEvent;
 use App\Models\Wishlist;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -26,7 +29,13 @@ class PublicFeatureController extends Controller
     {
         $settings = SiteSetting::getMap();
         $offers = LimitedOffer::query()
-            ->with('package.destination')
+            ->with([
+                'package.destination',
+                'package.tourEvents' => fn ($q) => $q->where('is_active', true)
+                    ->where('status', '!=', 'cancelled')
+                    ->where('starts_at', '>=', now()->startOfDay())
+                    ->orderBy('starts_at'),
+            ])
             ->where('is_active', true)
             ->where('ends_at', '>', now())
             ->orderBy('ends_at')
@@ -41,11 +50,119 @@ class PublicFeatureController extends Controller
             ->take(5)
             ->get();
 
+        $destinations = Destination::query()
+            ->withCount('packages')
+            ->orderByDesc('is_featured')
+            ->orderBy('name')
+            ->get();
+
+        $packages = Package::query()
+            ->with([
+                'destination',
+                'tourEvents' => fn ($q) => $q->where('is_active', true)
+                    ->where('status', '!=', 'cancelled')
+                    ->where('starts_at', '>=', now()->startOfDay())
+                    ->orderBy('starts_at'),
+            ])
+            ->withAvg('reviews', 'rating')
+            ->withCount('reviews')
+            ->where('is_active', true)
+            ->orderBy('price_per_person')
+            ->get();
+
+        $tourEvents = TourEvent::query()
+            ->with(['package.destination'])
+            ->withSum(['bookings as booked_travelers' => fn ($q) => $q->where('status', '!=', 'cancelled')], 'travelers_count')
+            ->withSum(['bookings as cancelled_travelers' => fn ($q) => $q->where('status', 'cancelled')], 'travelers_count')
+            ->where('is_active', true)
+            ->where('status', '!=', 'cancelled')
+            ->where('starts_at', '>=', now()->startOfDay())
+            ->orderBy('starts_at')
+            ->get();
+
+        $reviews = Review::query()
+            ->with(['package:id,title,slug', 'user:id,name,avatar_url'])
+            ->where('is_featured', true)
+            ->latest()
+            ->take(10)
+            ->get();
+
+        $gallery = MediaItem::query()
+            ->where('show_on_frontend', true)
+            ->latest()
+            ->take(20)
+            ->get();
+
         return $this->success([
             'settings' => $settings,
             'limited_offers' => $offers,
             'notices' => $notices,
+            'destinations' => $destinations,
+            'packages' => $packages,
+            'tour_events' => $tourEvents,
+            'reviews' => $reviews,
+            'gallery' => $gallery,
         ], 'Site data loaded.');
+    }
+
+    public function events(Request $request): JsonResponse
+    {
+        $q = trim((string) $request->query('q', ''));
+        $date = trim((string) $request->query('date', ''));
+
+        $eventsQuery = TourEvent::query()
+            ->with(['package.destination'])
+            ->withSum(['bookings as booked_travelers' => fn ($b) => $b->where('status', '!=', 'cancelled')], 'travelers_count')
+            ->withSum(['bookings as cancelled_travelers' => fn ($b) => $b->where('status', 'cancelled')], 'travelers_count')
+            ->where('is_active', true)
+            ->where('status', '!=', 'cancelled')
+            ->where('starts_at', '>=', now()->startOfDay())
+            ->orderBy('starts_at');
+
+        if ($q !== '') {
+            $eventsQuery->where(function ($sub) use ($q): void {
+                $sub->where('title', 'like', "%{$q}%")
+                    ->orWhere('meeting_point', 'like', "%{$q}%")
+                    ->orWhereHas('package', function ($pq) use ($q): void {
+                        $pq->where('title', 'like', "%{$q}%")
+                            ->orWhere('location', 'like', "%{$q}%")
+                            ->orWhereHas('destination', fn ($dq) => $dq->where('name', 'like', "%{$q}%"));
+                    });
+            });
+        }
+
+        if ($date !== '') {
+            $eventsQuery->whereDate('starts_at', '>=', $date);
+        }
+
+        return $this->success($eventsQuery->get(), 'Tour events fetched.');
+    }
+
+    public function showEvent(string $slug): JsonResponse
+    {
+        $event = TourEvent::query()
+            ->with(['package.destination', 'package.reviews' => fn ($q) => $q->with('user:id,name,avatar_url')->latest()])
+            ->withSum(['bookings as booked_travelers' => fn ($q) => $q->where('status', '!=', 'cancelled')], 'travelers_count')
+            ->withSum(['bookings as cancelled_travelers' => fn ($q) => $q->where('status', 'cancelled')], 'travelers_count')
+            ->where('slug', $slug)
+            ->where('is_active', true)
+            ->first();
+
+        if (! $event) {
+            return $this->error('Tour event not found.', 404);
+        }
+
+        return $this->success($event, 'Tour event fetched.');
+    }
+
+    public function gallery(): JsonResponse
+    {
+        $items = MediaItem::query()
+            ->where('show_on_frontend', true)
+            ->latest()
+            ->get();
+
+        return $this->success($items, 'Gallery media fetched.');
     }
 
     public function subscribeNewsletter(Request $request): JsonResponse

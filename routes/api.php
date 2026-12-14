@@ -135,6 +135,10 @@ Route::prefix('v1')->group(function (): void {
     Route::get('/packages', [PackageController::class, 'index']);
     Route::get('/packages/{slug}', [PackageController::class, 'show']);
 
+    Route::get('/events', [PublicFeatureController::class, 'events']);
+    Route::get('/events/{slug}', [PublicFeatureController::class, 'showEvent']);
+    Route::get('/gallery', [PublicFeatureController::class, 'gallery']);
+
     Route::post('/promos/validate', [PromoController::class, 'validateCode'])
         ->middleware('optional.auth.api');
 
