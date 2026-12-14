@@ -45,10 +45,15 @@ class SiteSetting extends Model
             'banner_cta_text' => 'Explore Curated Tours',
             'banner_cta_url' => '#packages',
             'airplane_enabled' => '1',
+            'airplane_vehicle' => 'jet',
+            'airplane_count' => '1',
             'airplane_speed' => '45',
             'airplane_size' => 'md',
             'airplane_path' => 'random',
             'airplane_color' => '#059669',
+            'airplane_accent_color' => '#0f172a',
+            'airplane_wing_dot_enabled' => '1',
+            'airplane_wing_dot_color' => '#f59e0b',
             'airplane_trail' => '1',
             'sec_show_events' => '1',
             'sec_show_offers' => '1',
@@ -81,7 +86,7 @@ class SiteSetting extends Model
                 }
             }
             $merged = array_merge($defaults, $rows);
-            foreach (['template_theme', 'default_locale', 'airplane_speed', 'airplane_size', 'airplane_path', 'airplane_color', 'currency_symbol'] as $requiredKey) {
+            foreach (['template_theme', 'default_locale', 'airplane_vehicle', 'airplane_count', 'airplane_speed', 'airplane_size', 'airplane_path', 'airplane_color', 'airplane_accent_color', 'airplane_wing_dot_color', 'currency_symbol'] as $requiredKey) {
                 if (trim((string) ($merged[$requiredKey] ?? '')) === '') {
                     $merged[$requiredKey] = $defaults[$requiredKey];
                 }

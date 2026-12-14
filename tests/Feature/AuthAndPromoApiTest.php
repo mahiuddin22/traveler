@@ -567,5 +567,22 @@ class AuthAndPromoApiTest extends TestCase
             ->postJson('/api/admin/settings', ['show_demo_login' => '1'])
             ->assertOk()
             ->assertJsonPath('data.show_demo_login', '1');
+
+        $this->withHeader('Authorization', 'Bearer ' . $adminToken)
+            ->postJson('/api/admin/settings', [
+                'airplane_vehicle' => 'ship',
+                'airplane_count' => '3',
+                'airplane_wing_dot_enabled' => '1',
+                'airplane_wing_dot_color' => '#ef4444',
+                'airplane_accent_color' => '#1e293b',
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.airplane_vehicle', 'ship')
+            ->assertJsonPath('data.airplane_count', '3')
+            ->assertJsonPath('data.airplane_wing_dot_enabled', '1')
+            ->assertJsonPath('data.airplane_wing_dot_color', '#ef4444')
+            ->assertJsonPath('data.airplane_accent_color', '#1e293b');
+
+        $this->get('/')->assertOk()->assertSee('fill="#ef4444"', false);
     }
 }

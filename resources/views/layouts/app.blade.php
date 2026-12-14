@@ -208,15 +208,22 @@
         </div>
     </div>
 
-    {{-- Continuous Flying Airplane Animation Layer --}}
+    {{-- Continuous Flying Airplane / Vehicle Animation Layer --}}
     @if (($siteSettings['airplane_enabled'] ?? '1') === '1' && !request()->routeIs('admin'))
         <div id="flying-airplane-layer" class="pointer-events-none fixed inset-0 z-[9999] overflow-hidden" aria-hidden="true">
             <canvas id="airplane-trail-canvas" class="absolute inset-0 h-full w-full"></canvas>
-            <div id="flying-airplane-node" title="Drag me anywhere!" class="pointer-events-auto absolute top-0 left-0 cursor-grab select-none touch-none will-change-transform drop-shadow-md active:cursor-grabbing">
-                <svg id="flying-airplane-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M44 24L29 27.5L19 42L14.5 42L19.5 28L8.5 29.5L5 34L2 34L4.5 24L2 14L5 14L8.5 18.5L19.5 20L14.5 6L19 6L29 20.5L44 24Z" fill="{{ $siteSettings['airplane_color'] ?? '#059669' }}"/>
-                    <path d="M29 20.5L44 24L29 27.5L23 24L29 20.5Z" fill="#ffffff" fill-opacity="0.35"/>
-                </svg>
+            <div id="flying-airplane-nodes">
+                <div class="flying-vehicle-node pointer-events-auto absolute top-0 left-0 cursor-grab select-none touch-none will-change-transform drop-shadow-md active:cursor-grabbing" title="Drag me anywhere!">
+                    <svg id="flying-airplane-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M44 24L29 27.5L19 42L14.5 42L19.5 28L8.5 29.5L5 34L2 34L4.5 24L2 14L5 14L8.5 18.5L19.5 20L14.5 6L19 6L29 20.5L44 24Z" fill="{{ $siteSettings['airplane_color'] ?? '#059669' }}"/>
+                        <path d="M29 20.5L44 24L29 27.5L26 24L29 20.5Z" fill="{{ $siteSettings['airplane_accent_color'] ?? '#0f172a' }}"/>
+                        <path d="M8.5 18.5L5 14L2 14L4.5 24L2 34L5 34L8.5 29.5Z" fill="{{ $siteSettings['airplane_accent_color'] ?? '#0f172a' }}"/>
+                        @if (($siteSettings['airplane_wing_dot_enabled'] ?? '1') === '1')
+                            <path d="M19 6L14.5 6L16.3 11L22.4 11Z" fill="{{ $siteSettings['airplane_wing_dot_color'] ?? '#f59e0b' }}"/>
+                            <path d="M19 42L14.5 42L16.3 37L22.4 37Z" fill="{{ $siteSettings['airplane_wing_dot_color'] ?? '#f59e0b' }}"/>
+                        @endif
+                    </svg>
+                </div>
             </div>
         </div>
     @endif
@@ -1742,11 +1749,70 @@
                 }
             });
 
-            // Continuous Flying Airplane Animation with Smoke Contrail + Mouse Dragging
-            const planeNode = document.getElementById('flying-airplane-node');
-            const planeSvg = document.getElementById('flying-airplane-svg');
+            // Shared 2D Vehicle SVG Renderer (Airplanes & Titanic Ship)
+            window.renderTravelerVehicleSvg = function (vehicle, bodyColor, accentColor, dotColor, showDots, sizePx) {
+                const body = bodyColor || '#059669';
+                const accent = accentColor || '#0f172a';
+                const dot = dotColor || '#f59e0b';
+                const w = Number(sizePx) || 34;
+
+                if (vehicle === 'ship') {
+                    const shipW = Math.round(w * 1.65);
+                    const shipH = Math.round(w * 1.15);
+                    const inner = `
+                        <!-- Cute Flag & Mast -->
+                        <line x1="41" y1="10" x2="41" y2="18" stroke="${accent}" stroke-width="1.4" stroke-linecap="round"/>
+                        <path d="M41 10.5L47 12.5L41 14.5Z" fill="${dot}"/>
+                        <!-- 2 Cute Rounded Smokestacks -->
+                        <rect x="20" y="9" width="5.5" height="9" rx="2" fill="${body}"/>
+                        <rect x="20" y="9" width="5.5" height="3" rx="1.5" fill="${accent}"/>
+                        <rect x="29" y="8" width="5.5" height="10" rx="2" fill="${body}"/>
+                        <rect x="29" y="8" width="5.5" height="3" rx="1.5" fill="${accent}"/>
+                        <!-- Cozy Rounded Cabin -->
+                        <rect x="14" y="17.5" width="29" height="8" rx="4" fill="#ffffff" stroke="${accent}" stroke-width="1"/>
+                        <circle cx="20.5" cy="21.5" r="1.7" fill="${dot}"/>
+                        <circle cx="26.5" cy="21.5" r="1.7" fill="${dot}"/>
+                        <circle cx="32.5" cy="21.5" r="1.7" fill="${dot}"/>
+                        <circle cx="38.5" cy="21.5" r="1.7" fill="${dot}"/>
+                        <!-- Smooth Cute Hull -->
+                        <path d="M5 24.5H56C54.5 31.5 49.5 34.5 43 34.5H13C8 34.5 5.5 30.5 5 24.5Z" fill="${body}"/>
+                        <!-- Bow & Stern Accent -->
+                        <path d="M47 24.5H56C54.5 31.5 49.5 34.5 43 34.5H45.5Z" fill="${accent}"/>
+                        <path d="M5 24.5H11L12.5 34.5C8 34.5 5.5 30.5 5 24.5Z" fill="${accent}"/>
+                        <!-- Cute Waterline Stripe & Wave -->
+                        <path d="M8 31.5H52.5" stroke="${dot}" stroke-width="1.6" stroke-linecap="round"/>
+                        <path d="M4 36.5Q11 34 18 36.5T32 36.5T46 36.5T58 36.5" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+                    `;
+
+                    return `<svg viewBox="0 0 62 42" width="${shipW}" height="${shipH}" fill="none" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+                }
+
+                let inner = '';
+                if (vehicle === 'airliner') {
+                    inner = `
+                        <path d="M45 24C45 25.8 39 27.2 31 27.2L19 43L15.5 43L21 27.2L10 28.2L6.5 34L3.5 34L5.8 24L3.5 14L6.5 14L10 19.8L21 20.8L15.5 5L19 5L31 20.8C39 20.8 45 22.2 45 24Z" fill="${body}"/>
+                        <path d="M35 21.2C41 21.7 45 22.8 45 24C45 25.2 41 26.3 35 26.8L32.5 24Z" fill="${accent}"/>
+                        <path d="M10 19.8L6.5 14L3.5 14L5.8 24L3.5 34L6.5 34L10 28.2Z" fill="${accent}"/>
+                        <path d="M34 22.5L39 24L34 25.5Z" fill="#ffffff" fill-opacity="0.45"/>
+                        ${showDots ? `<path d="M19 5L15.5 5L17.2 10L22.8 10Z" fill="${dot}"/><path d="M19 43L15.5 43L17.2 38L22.8 38Z" fill="${dot}"/>` : ''}
+                    `;
+                } else {
+                    inner = `
+                        <path d="M44 24L29 27.5L19 42L14.5 42L19.5 28L8.5 29.5L5 34L2 34L4.5 24L2 14L5 14L8.5 18.5L19.5 20L14.5 6L19 6L29 20.5L44 24Z" fill="${body}"/>
+                        <path d="M29 20.5L44 24L29 27.5L26 24L29 20.5Z" fill="${accent}"/>
+                        <path d="M8.5 18.5L5 14L2 14L4.5 24L2 34L5 34L8.5 29.5Z" fill="${accent}"/>
+                        <path d="M29 21.5L38 24L29 26.5L27 24L29 21.5Z" fill="#ffffff" fill-opacity="0.25"/>
+                        ${showDots ? `<path d="M19 6L14.5 6L16.3 11L22.4 11Z" fill="${dot}"/><path d="M19 42L14.5 42L16.3 37L22.4 37Z" fill="${dot}"/>` : ''}
+                    `;
+                }
+
+                return `<svg viewBox="0 0 48 48" width="${w}" height="${w}" fill="none" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+            };
+
+            // Continuous Multi-Vehicle Animation with Smoke/Wake Contrail + Mouse Dragging
+            const nodesContainer = document.getElementById('flying-airplane-nodes');
             const trailCanvas = document.getElementById('airplane-trail-canvas');
-            if (planeNode && planeSvg && trailCanvas) {
+            if (nodesContainer && trailCanvas) {
                 const legacySpeedPx = { slow: 45, medium: 95, fast: 165 };
                 const rawSpeed = @js($siteSettings['airplane_speed'] ?? '45');
                 const parsedNumeric = Number(rawSpeed);
@@ -1758,13 +1824,15 @@
                 const planeSize = sizeMap[@js($siteSettings['airplane_size'] ?? 'md')] || 34;
                 const planePath = @js($siteSettings['airplane_path'] ?? 'random');
                 const showTrail = @js(($siteSettings['airplane_trail'] ?? '1') === '1');
-
-                planeSvg.style.width = planeSize + 'px';
-                planeSvg.style.height = planeSize + 'px';
+                const vehicleType = @js($siteSettings['airplane_vehicle'] ?? 'jet');
+                const vehicleCount = Math.max(1, Math.min(6, Number(@js($siteSettings['airplane_count'] ?? '1')) || 1));
+                const bodyColor = @js($siteSettings['airplane_color'] ?? '#059669');
+                const accentColor = @js($siteSettings['airplane_accent_color'] ?? '#0f172a');
+                const dotColor = @js($siteSettings['airplane_wing_dot_color'] ?? '#f59e0b');
+                const showDots = @js(($siteSettings['airplane_wing_dot_enabled'] ?? '1') === '1');
 
                 const ctx = trailCanvas.getContext('2d');
                 const smokePuffs = [];
-                let t = 0;
 
                 const resizeCanvas = () => {
                     trailCanvas.width = window.innerWidth;
@@ -1779,38 +1847,6 @@
                     const h = Math.max(200, window.innerHeight - pad * 2);
                     return { x: pad + Math.random() * w, y: pad + Math.random() * h };
                 };
-
-                let pos = { x: window.innerWidth * 0.2, y: window.innerHeight * 0.25 };
-                let angle = 0;
-                let target = pickTarget();
-                let smokeAccum = 0;
-                let isDragging = false;
-
-                planeNode.addEventListener('pointerdown', (e) => {
-                    isDragging = true;
-                    planeNode.setPointerCapture(e.pointerId);
-                    e.preventDefault();
-                });
-
-                planeNode.addEventListener('pointermove', (e) => {
-                    if (!isDragging) return;
-                    const dx = e.clientX - pos.x;
-                    const dy = e.clientY - pos.y;
-                    if (Math.hypot(dx, dy) > 1.5) {
-                        angle = Math.atan2(dy, dx);
-                    }
-                    pos.x = Math.max(16, Math.min(window.innerWidth - 16, e.clientX));
-                    pos.y = Math.max(16, Math.min(window.innerHeight - 16, e.clientY));
-                });
-
-                const endDrag = (e) => {
-                    if (!isDragging) return;
-                    isDragging = false;
-                    target = pickTarget();
-                    try { planeNode.releasePointerCapture(e.pointerId); } catch {}
-                };
-                planeNode.addEventListener('pointerup', endDrag);
-                planeNode.addEventListener('pointercancel', endDrag);
 
                 const getParametricPoint = (progress) => {
                     const w = window.innerWidth;
@@ -1839,59 +1875,133 @@
                     return { x: pad + Math.sin(k * Math.PI) * 18, y: h - pad - k * (h - pad * 2) };
                 };
 
-                let prevParam = getParametricPoint(0);
-                let lastTime = performance.now();
+                nodesContainer.innerHTML = '';
+                const vehicles = [];
+                for (let idx = 0; idx < vehicleCount; idx++) {
+                    const el = document.createElement('div');
+                    el.className = 'flying-vehicle-node pointer-events-auto absolute top-0 left-0 cursor-grab select-none touch-none will-change-transform drop-shadow-md active:cursor-grabbing';
+                    el.title = 'Drag me anywhere!';
+                    el.innerHTML = window.renderTravelerVehicleSvg(vehicleType, bodyColor, accentColor, dotColor, showDots, planeSize);
+                    nodesContainer.appendChild(el);
 
-                const animatePlane = (now) => {
+                    const initialT = idx / vehicleCount;
+                    const startPos = planePath === 'random'
+                        ? { x: window.innerWidth * (0.15 + ((idx * 0.23) % 0.7)), y: window.innerHeight * (0.2 + ((idx * 0.29) % 0.6)) }
+                        : getParametricPoint(initialT);
+
+                    const state = {
+                        el,
+                        pos: startPos,
+                        angle: (idx * Math.PI * 2) / vehicleCount,
+                        target: pickTarget(),
+                        t: initialT,
+                        prevParam: getParametricPoint(initialT),
+                        smokeAccum: idx * 15,
+                        isDragging: false,
+                    };
+
+                    el.addEventListener('pointerdown', (e) => {
+                        state.isDragging = true;
+                        el.setPointerCapture(e.pointerId);
+                        e.preventDefault();
+                    });
+                    el.addEventListener('pointermove', (e) => {
+                        if (!state.isDragging) return;
+                        const dx = e.clientX - state.pos.x;
+                        const dy = e.clientY - state.pos.y;
+                        if (Math.hypot(dx, dy) > 1.5) {
+                            state.angle = Math.atan2(dy, dx);
+                        }
+                        state.pos.x = Math.max(16, Math.min(window.innerWidth - 16, e.clientX));
+                        state.pos.y = Math.max(16, Math.min(window.innerHeight - 16, e.clientY));
+                    });
+                    const endDrag = (e) => {
+                        if (!state.isDragging) return;
+                        state.isDragging = false;
+                        state.target = pickTarget();
+                        try { el.releasePointerCapture(e.pointerId); } catch {}
+                    };
+                    el.addEventListener('pointerup', endDrag);
+                    el.addEventListener('pointercancel', endDrag);
+
+                    vehicles.push(state);
+                }
+
+                let lastTime = performance.now();
+                const maxPuffs = 55 * vehicleCount;
+
+                const animateVehicles = (now) => {
                     const dtMs = Math.min(50, now - lastTime);
                     const dtSec = dtMs / 1000;
                     lastTime = now;
 
-                    if (!isDragging) {
-                        if (planePath === 'random') {
-                            const dx = target.x - pos.x;
-                            const dy = target.y - pos.y;
-                            const dist = Math.hypot(dx, dy);
-                            if (dist < 70) {
-                                target = pickTarget();
-                            }
-                            const desiredAngle = Math.atan2(dy, dx);
-                            let diff = desiredAngle - angle;
-                            while (diff > Math.PI) diff -= Math.PI * 2;
-                            while (diff < -Math.PI) diff += Math.PI * 2;
-                            angle += diff * Math.min(1, dtSec * 1.4);
+                    for (const v of vehicles) {
+                        if (!v.isDragging) {
+                            if (planePath === 'random') {
+                                const dx = v.target.x - v.pos.x;
+                                const dy = v.target.y - v.pos.y;
+                                if (Math.hypot(dx, dy) < 70) {
+                                    v.target = pickTarget();
+                                }
+                                const desiredAngle = Math.atan2(dy, dx);
+                                let diff = desiredAngle - v.angle;
+                                while (diff > Math.PI) diff -= Math.PI * 2;
+                                while (diff < -Math.PI) diff += Math.PI * 2;
+                                v.angle += diff * Math.min(1, dtSec * 1.4);
 
-                            pos.x += Math.cos(angle) * planeSpeedPx * dtSec;
-                            pos.y += Math.sin(angle) * planeSpeedPx * dtSec;
+                                v.pos.x += Math.cos(v.angle) * planeSpeedPx * dtSec;
+                                v.pos.y += Math.sin(v.angle) * planeSpeedPx * dtSec;
+                            } else {
+                                v.t = (v.t + dtMs * planePathSpeed) % 1;
+                                const pt = getParametricPoint(v.t);
+                                v.angle = Math.atan2(pt.y - v.prevParam.y, pt.x - v.prevParam.x);
+                                v.pos = pt;
+                                v.prevParam = pt;
+                            }
+                        }
+
+                        if (vehicleType === 'ship') {
+                            const facingLeft = Math.cos(v.angle) < 0;
+                            const tiltDeg = Math.max(-10, Math.min(10, Math.sin(v.angle) * 8));
+                            v.el.style.transform = `translate3d(${v.pos.x - (planeSize * 1.55) / 2}px, ${v.pos.y - (planeSize * 1.05) / 2}px, 0) scaleX(${facingLeft ? -1 : 1}) rotate(${tiltDeg}deg)`;
                         } else {
-                            t = (t + dtMs * planePathSpeed) % 1;
-                            const pt = getParametricPoint(t);
-                            angle = Math.atan2(pt.y - prevParam.y, pt.x - prevParam.x);
-                            pos = pt;
-                            prevParam = pt;
+                            const deg = v.angle * (180 / Math.PI);
+                            v.el.style.transform = `translate3d(${v.pos.x - planeSize / 2}px, ${v.pos.y - planeSize / 2}px, 0) rotate(${deg}deg)`;
+                        }
+
+                        if (showTrail) {
+                            v.smokeAccum += dtMs;
+                            if (v.smokeAccum >= 45) {
+                                v.smokeAccum = 0;
+                                if (vehicleType === 'ship') {
+                                    // Spawn smoke from the top smokestacks of the ship
+                                    smokePuffs.push({
+                                        x: v.pos.x + (Math.random() - 0.5) * (planeSize * 0.45),
+                                        y: v.pos.y - planeSize * 0.42,
+                                        vx: -Math.cos(v.angle) * 5 + (Math.random() - 0.5) * 6,
+                                        vy: -14 - Math.random() * 8,
+                                        r: 4,
+                                        maxR: 20 + Math.random() * 10,
+                                        alpha: 0.36,
+                                    });
+                                } else {
+                                    const tailOffset = planeSize * 0.48;
+                                    smokePuffs.push({
+                                        x: v.pos.x - Math.cos(v.angle) * tailOffset + (Math.random() - 0.5) * 3,
+                                        y: v.pos.y - Math.sin(v.angle) * tailOffset + (Math.random() - 0.5) * 3,
+                                        vx: -Math.cos(v.angle) * 6 + (Math.random() - 0.5) * 5,
+                                        vy: -Math.sin(v.angle) * 6 - 3 + (Math.random() - 0.5) * 4,
+                                        r: 4,
+                                        maxR: 22 + Math.random() * 10,
+                                        alpha: 0.34,
+                                    });
+                                }
+                                if (smokePuffs.length > maxPuffs) smokePuffs.shift();
+                            }
                         }
                     }
 
-                    const deg = angle * (180 / Math.PI);
-                    planeNode.style.transform = `translate3d(${pos.x - planeSize / 2}px, ${pos.y - planeSize / 2}px, 0) rotate(${deg}deg)`;
-
                     if (showTrail) {
-                        smokeAccum += dtMs;
-                        if (smokeAccum >= 45) {
-                            smokeAccum = 0;
-                            const tailOffset = planeSize * 0.48;
-                            smokePuffs.push({
-                                x: pos.x - Math.cos(angle) * tailOffset + (Math.random() - 0.5) * 3,
-                                y: pos.y - Math.sin(angle) * tailOffset + (Math.random() - 0.5) * 3,
-                                vx: -Math.cos(angle) * 6 + (Math.random() - 0.5) * 5,
-                                vy: -Math.sin(angle) * 6 - 3 + (Math.random() - 0.5) * 4,
-                                r: 4,
-                                maxR: 22 + Math.random() * 10,
-                                alpha: 0.34,
-                            });
-                            if (smokePuffs.length > 55) smokePuffs.shift();
-                        }
-
                         ctx.clearRect(0, 0, trailCanvas.width, trailCanvas.height);
                         for (let i = smokePuffs.length - 1; i >= 0; i--) {
                             const s = smokePuffs[i];
@@ -1917,9 +2027,9 @@
                         }
                     }
 
-                    requestAnimationFrame(animatePlane);
+                    requestAnimationFrame(animateVehicles);
                 };
-                requestAnimationFrame(animatePlane);
+                requestAnimationFrame(animateVehicles);
             }
         });
     </script>
