@@ -825,6 +825,51 @@ class AdminConsoleController extends Controller
         return $this->success(['banner_image_url' => $bannerUrl], 'Banner image uploaded successfully.');
     }
 
+    public function uploadMobileApk(Request $request): JsonResponse
+    {
+        $request->validate([
+            'apk' => ['required', 'file', 'max:204800'],
+        ]);
+
+        $file = $request->file('apk');
+        if (strtolower((string) $file->getClientOriginalExtension()) !== 'apk') {
+            return $this->error('Only .apk Android package files are allowed.', 422);
+        }
+
+        $dir = public_path('uploads/apps');
+        if (! is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        $oldUrl = SiteSetting::getMap()['mobile_app_apk_url'] ?? '';
+        if (is_string($oldUrl) && str_starts_with($oldUrl, '/uploads/apps/')) {
+            $oldPath = public_path(ltrim($oldUrl, '/'));
+            if (is_file($oldPath)) {
+                @unlink($oldPath);
+            }
+        }
+
+        $originalName = $file->getClientOriginalName() ?: 'traveler-app.apk';
+        $bytes = (int) ($file->getSize() ?: 0);
+        $formattedSize = $bytes >= 1048576
+            ? number_format($bytes / 1048576, 2) . ' MB'
+            : ($bytes >= 1024 ? number_format($bytes / 1024, 1) . ' KB' : $bytes . ' B');
+
+        $filename = 'traveler_app_' . time() . '.apk';
+        $file->move($dir, $filename);
+
+        $apkUrl = '/uploads/apps/' . $filename;
+        $payload = [
+            'mobile_app_apk_url' => $apkUrl,
+            'mobile_app_apk_name' => $originalName,
+            'mobile_app_apk_size' => $formattedSize,
+        ];
+        SiteSetting::setMany($payload);
+        ActivityLog::record('admin.mobile_apk_uploaded', 'Uploaded mobile app APK: ' . $originalName, $request->user());
+
+        return $this->success($payload, 'Mobile app APK uploaded successfully.');
+    }
+
     public function mediaIndex(): JsonResponse
     {
         return $this->success(

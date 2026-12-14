@@ -979,6 +979,22 @@
                                 <span>Show on Login</span>
                             </label>
                         </div>
+
+                        <div class="sm:col-span-2 rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                    <p class="font-semibold text-slate-800">📱 Mobile App (.apk) Upload</p>
+                                    <p class="text-[11px] text-slate-500">Upload the Android APK file directly. Visitors on PC/Desktop can download it from the homepage sidebar.</p>
+                                </div>
+                                <span id="set-mobile-apk-badge" class="rounded-full bg-stone-200 px-2.5 py-0.5 text-[10px] font-semibold text-slate-700">No APK uploaded</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input id="set-mobile-apk-file" type="file" accept=".apk,application/vnd.android.package-archive" class="min-w-0 flex-1 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100">
+                                <button type="button" id="btn-upload-mobile-apk" onclick="uploadMobileApkFile()" class="shrink-0 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700">Upload APK</button>
+                                <a id="btn-download-mobile-apk" href="#" download class="hidden shrink-0 rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50">Download</a>
+                                <button type="button" id="btn-remove-mobile-apk" onclick="removeMobileApkFile()" class="hidden shrink-0 rounded-xl border border-rose-200 bg-white px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50">Remove</button>
+                            </div>
+                        </div>
                     </div>
 
                     {{-- SUB-TAB 2: FRONTEND THEME --}}
@@ -1957,6 +1973,7 @@
             document.getElementById('set-site-favicon').value = s.site_favicon_url || '';
             syncImageNameDisplay('set-site-favicon');
             document.getElementById('set-site-favicon-preview').src = s.site_favicon_url || '/images/default-favicon.svg';
+            syncMobileApkStatus(s.mobile_app_apk_url || '', s.mobile_app_apk_name || '', s.mobile_app_apk_size || '');
             document.getElementById('set-front-primary').value = s.front_primary_color || '#059669';
             document.getElementById('set-front-bg').value = s.front_bg_color || '#fafaf9';
             document.getElementById('set-front-header').value = s.front_header_color || '#ffffff';
@@ -2256,6 +2273,76 @@
             `);
 
             renderTrayGrid();
+        }
+
+        function syncMobileApkStatus(url, name, size) {
+            const badge = document.getElementById('set-mobile-apk-badge');
+            const dlBtn = document.getElementById('btn-download-mobile-apk');
+            const rmBtn = document.getElementById('btn-remove-mobile-apk');
+            if (!badge) return;
+            if (url) {
+                badge.textContent = `${name || 'app.apk'}${size ? ' · ' + size : ''}`;
+                badge.className = 'rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-800';
+                if (dlBtn) {
+                    dlBtn.href = url;
+                    dlBtn.setAttribute('download', name || 'traveler-app.apk');
+                    dlBtn.classList.remove('hidden');
+                }
+                if (rmBtn) rmBtn.classList.remove('hidden');
+            } else {
+                badge.textContent = 'No APK uploaded';
+                badge.className = 'rounded-full bg-stone-200 px-2.5 py-0.5 text-[10px] font-semibold text-slate-700';
+                if (dlBtn) dlBtn.classList.add('hidden');
+                if (rmBtn) rmBtn.classList.add('hidden');
+            }
+        }
+
+        async function uploadMobileApkFile() {
+            const input = document.getElementById('set-mobile-apk-file');
+            const btn = document.getElementById('btn-upload-mobile-apk');
+            const file = input?.files?.[0];
+            if (!file) {
+                window.TravelerToast('Please select an .apk file first.', 'error');
+                return;
+            }
+            if (!file.name.toLowerCase().endsWith('.apk')) {
+                window.TravelerToast('Only .apk files are allowed.', 'error');
+                return;
+            }
+            const fd = new FormData();
+            fd.append('apk', file);
+            if (btn) { btn.disabled = true; btn.textContent = 'Uploading...'; }
+            try {
+                const res = await fetch('/api/admin/settings/mobile-apk', {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + window.TravelerAuth.getToken() },
+                    body: fd,
+                });
+                const json = await res.json();
+                if (!res.ok || !json.success) {
+                    window.TravelerToast(json.message || 'APK upload failed.', 'error');
+                    return;
+                }
+                const d = json.data || {};
+                syncMobileApkStatus(d.mobile_app_apk_url || '', d.mobile_app_apk_name || '', d.mobile_app_apk_size || '');
+                input.value = '';
+                window.TravelerToast(json.message || 'Mobile app APK uploaded!', 'success');
+            } catch {
+                window.TravelerToast('APK upload failed.', 'error');
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = 'Upload APK'; }
+            }
+        }
+
+        async function removeMobileApkFile() {
+            const r = await adminSubmit('/api/admin/settings', 'POST', {
+                mobile_app_apk_url: '',
+                mobile_app_apk_name: '',
+                mobile_app_apk_size: '',
+            }, 'Mobile app APK removed.');
+            if (r?.success) {
+                syncMobileApkStatus('', '', '');
+            }
         }
 
         async function uploadMediaFiles(files, showOnFrontend = true) {

@@ -682,6 +682,33 @@
                         My Dashboard
                     </a>
                 </div>
+
+                @if (!empty($siteSettings['mobile_app_apk_url']))
+                    <div id="pc-download-mobile-app-card" class="hidden lg:block rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-teal-50 p-3.5 shadow-xs">
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-emerald-700">📱 Mobile App</p>
+                        <p class="mt-1 text-xs font-bold text-slate-900">Download Mobile App</p>
+                        <p class="mt-0.5 text-[11px] leading-snug text-slate-600">
+                            Get our Android app directly on your device.
+                        </p>
+                        @if (!empty($siteSettings['mobile_app_apk_name']) || !empty($siteSettings['mobile_app_apk_size']))
+                            <p class="mt-1.5 truncate font-mono text-[10px] font-medium text-slate-500">
+                                {{ $siteSettings['mobile_app_apk_name'] ?? 'app.apk' }}@if (!empty($siteSettings['mobile_app_apk_size'])) · {{ $siteSettings['mobile_app_apk_size'] }}@endif
+                            </p>
+                        @endif
+                        <a
+                            href="{{ $siteSettings['mobile_app_apk_url'] }}"
+                            download="{{ $siteSettings['mobile_app_apk_name'] ?: 'traveler-app.apk' }}"
+                            class="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2 text-[11px] font-semibold text-white shadow-xs transition hover:bg-emerald-700"
+                        >
+                            <span>⬇ Download APK</span>
+                        </a>
+                    </div>
+                    <script>
+                        if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)) {
+                            document.getElementById('pc-download-mobile-app-card')?.remove();
+                        }
+                    </script>
+                @endif
             </div>
         </aside>
     </div>

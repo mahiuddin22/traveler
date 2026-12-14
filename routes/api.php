@@ -109,6 +109,7 @@ Route::prefix('admin')->middleware(['auth.api', 'admin.api'])->group(function ()
     Route::post('/settings', [AdminConsoleController::class, 'updateSettings']);
     Route::post('/settings/logo', [AdminConsoleController::class, 'uploadLogo']);
     Route::post('/settings/banner', [AdminConsoleController::class, 'uploadBanner']);
+    Route::post('/settings/mobile-apk', [AdminConsoleController::class, 'uploadMobileApk']);
 
     Route::prefix('promos')->group(function (): void {
         Route::get('/', [AdminPromoController::class, 'index']);
