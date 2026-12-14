@@ -2,29 +2,18 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\ApiToken;
+use App\Http\Middleware\Concerns\ResolvesWebAuthUser;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureWebAdmin
 {
+    use ResolvesWebAuthUser;
+
     public function handle(Request $request, Closure $next): Response
     {
-        $user = $request->user();
-
-        if (! $user) {
-            $cookieToken = $request->cookie('traveler_auth_token');
-            if (is_string($cookieToken) && $cookieToken !== '') {
-                $token = ApiToken::findValidToken($cookieToken);
-                if ($token && $token->user) {
-                    $user = $token->user;
-                    Auth::setUser($user);
-                    $request->setUserResolver(fn () => $user);
-                }
-            }
-        }
+        $user = $this->resolveWebUser($request);
 
         if (! $user) {
             return redirect()->route('login', ['redirect' => '/admin']);

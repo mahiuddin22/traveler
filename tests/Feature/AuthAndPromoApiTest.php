@@ -297,4 +297,43 @@ class AuthAndPromoApiTest extends TestCase
             ->assertJsonPath('data.overview.active_bookings', 1)
             ->assertJsonPath('data.bookings.0.booking_code', $bookingCode);
     }
+
+    public function test_admin_can_access_admin_console_even_with_stale_user_session(): void
+    {
+        $tourist = User::create([
+            'name' => 'Google Tourist',
+            'username' => 'google_tourist',
+            'email' => 'google.tourist@traveler.test',
+            'password_hash' => null,
+            'google_id' => 'google-uid-stale-1',
+            'role' => User::ROLE_USER,
+        ]);
+
+        $admin = User::create([
+            'name' => 'Test Admin',
+            'username' => 'test_admin_web',
+            'email' => 'test.admin.web@traveler.test',
+            'password_hash' => 'adminpass123',
+            'role' => User::ROLE_ADMIN,
+        ]);
+
+        $loginRes = $this->postJson('/api/auth/login', [
+            'identifier' => $admin->email,
+            'password' => 'adminpass123',
+        ])->assertOk();
+
+        $adminToken = $loginRes->json('data.token');
+
+        // Simulate a stale Laravel session from an earlier Google tourist sign-in
+        $this->actingAs($tourist)
+            ->withUnencryptedCookie('traveler_auth_token', $adminToken)
+            ->get('/admin')
+            ->assertOk();
+
+        // A regular user's token cookie is still forbidden from /admin
+        $touristToken = \App\Models\ApiToken::issueFor($tourist, 'google');
+        $this->withUnencryptedCookie('traveler_auth_token', $touristToken)
+            ->get('/admin')
+            ->assertForbidden();
+    }
 }

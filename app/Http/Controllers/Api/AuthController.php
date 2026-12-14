@@ -142,10 +142,6 @@ class AuthController extends Controller
             ]);
         }
 
-        if ($request->hasSession()) {
-            Auth::login($user);
-        }
-
         $token = ApiToken::issueFor($user, 'google');
 
         return $this->success([
@@ -326,10 +322,6 @@ class AuthController extends Controller
                 'avatar_url' => $avatar,
                 'role' => User::ROLE_USER,
             ]);
-        }
-
-        if ($request->hasSession()) {
-            Auth::login($user);
         }
 
         $token = ApiToken::issueFor($user, 'google');
