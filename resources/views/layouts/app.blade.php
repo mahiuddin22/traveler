@@ -209,7 +209,7 @@
     </div>
 
     {{-- Continuous Flying Airplane / Vehicle Animation Layer --}}
-    @if (($siteSettings['airplane_enabled'] ?? '1') === '1' && !request()->routeIs('admin'))
+    @if ((($siteSettings['airplane_enabled'] ?? '1') === '1' || ($siteSettings['mobile_airplane_enabled'] ?? '1') === '1') && !request()->routeIs('admin'))
         <div id="flying-airplane-layer" class="pointer-events-none fixed inset-0 z-[9999] overflow-hidden" aria-hidden="true">
             <canvas id="airplane-trail-canvas" class="absolute inset-0 h-full w-full"></canvas>
             <div id="flying-airplane-nodes">
@@ -1810,26 +1810,57 @@
             };
 
             // Continuous Multi-Vehicle Animation with Smoke/Wake Contrail + Mouse Dragging
+            const airplaneLayer = document.getElementById('flying-airplane-layer');
             const nodesContainer = document.getElementById('flying-airplane-nodes');
             const trailCanvas = document.getElementById('airplane-trail-canvas');
-            if (nodesContainer && trailCanvas) {
+            const isMobileDevice = window.matchMedia('(max-width: 767px)').matches
+                || /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            const activePlaneCfg = isMobileDevice ? {
+                enabled: @js(($siteSettings['mobile_airplane_enabled'] ?? '1') === '1'),
+                speed: @js($siteSettings['mobile_airplane_speed'] ?? '45'),
+                size: @js($siteSettings['mobile_airplane_size'] ?? 'md'),
+                path: @js($siteSettings['mobile_airplane_path'] ?? 'random'),
+                trail: @js(($siteSettings['mobile_airplane_trail'] ?? '1') === '1'),
+                vehicle: @js($siteSettings['mobile_airplane_vehicle'] ?? 'jet'),
+                count: @js($siteSettings['mobile_airplane_count'] ?? '1'),
+                color: @js($siteSettings['mobile_airplane_color'] ?? '#059669'),
+                accentColor: @js($siteSettings['mobile_airplane_accent_color'] ?? '#0f172a'),
+                dotColor: @js($siteSettings['mobile_airplane_wing_dot_color'] ?? '#f59e0b'),
+                showDots: @js(($siteSettings['mobile_airplane_wing_dot_enabled'] ?? '1') === '1'),
+            } : {
+                enabled: @js(($siteSettings['airplane_enabled'] ?? '1') === '1'),
+                speed: @js($siteSettings['airplane_speed'] ?? '45'),
+                size: @js($siteSettings['airplane_size'] ?? 'md'),
+                path: @js($siteSettings['airplane_path'] ?? 'random'),
+                trail: @js(($siteSettings['airplane_trail'] ?? '1') === '1'),
+                vehicle: @js($siteSettings['airplane_vehicle'] ?? 'jet'),
+                count: @js($siteSettings['airplane_count'] ?? '1'),
+                color: @js($siteSettings['airplane_color'] ?? '#059669'),
+                accentColor: @js($siteSettings['airplane_accent_color'] ?? '#0f172a'),
+                dotColor: @js($siteSettings['airplane_wing_dot_color'] ?? '#f59e0b'),
+                showDots: @js(($siteSettings['airplane_wing_dot_enabled'] ?? '1') === '1'),
+            };
+            if (airplaneLayer && !activePlaneCfg.enabled) {
+                airplaneLayer.style.display = 'none';
+            }
+            if (activePlaneCfg.enabled && nodesContainer && trailCanvas) {
                 const legacySpeedPx = { slow: 45, medium: 95, fast: 165 };
-                const rawSpeed = @js($siteSettings['airplane_speed'] ?? '45');
+                const rawSpeed = activePlaneCfg.speed;
                 const parsedNumeric = Number(rawSpeed);
                 const planeSpeedPx = Number.isFinite(parsedNumeric) && parsedNumeric > 0
                     ? Math.max(15, Math.min(300, parsedNumeric))
                     : (legacySpeedPx[rawSpeed] || 45);
                 const planePathSpeed = planeSpeedPx * 0.00000095;
                 const sizeMap = { sm: 24, md: 34, lg: 46 };
-                const planeSize = sizeMap[@js($siteSettings['airplane_size'] ?? 'md')] || 34;
-                const planePath = @js($siteSettings['airplane_path'] ?? 'random');
-                const showTrail = @js(($siteSettings['airplane_trail'] ?? '1') === '1');
-                const vehicleType = @js($siteSettings['airplane_vehicle'] ?? 'jet');
-                const vehicleCount = Math.max(1, Math.min(6, Number(@js($siteSettings['airplane_count'] ?? '1')) || 1));
-                const bodyColor = @js($siteSettings['airplane_color'] ?? '#059669');
-                const accentColor = @js($siteSettings['airplane_accent_color'] ?? '#0f172a');
-                const dotColor = @js($siteSettings['airplane_wing_dot_color'] ?? '#f59e0b');
-                const showDots = @js(($siteSettings['airplane_wing_dot_enabled'] ?? '1') === '1');
+                const planeSize = sizeMap[activePlaneCfg.size] || 34;
+                const planePath = activePlaneCfg.path;
+                const showTrail = activePlaneCfg.trail;
+                const vehicleType = activePlaneCfg.vehicle;
+                const vehicleCount = Math.max(1, Math.min(6, Number(activePlaneCfg.count) || 1));
+                const bodyColor = activePlaneCfg.color;
+                const accentColor = activePlaneCfg.accentColor;
+                const dotColor = activePlaneCfg.dotColor;
+                const showDots = activePlaneCfg.showDots;
 
                 const ctx = trailCanvas.getContext('2d');
                 const smokePuffs = [];

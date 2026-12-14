@@ -55,6 +55,17 @@ class SiteSetting extends Model
             'airplane_wing_dot_enabled' => '1',
             'airplane_wing_dot_color' => '#f59e0b',
             'airplane_trail' => '1',
+            'mobile_airplane_enabled' => '1',
+            'mobile_airplane_vehicle' => 'jet',
+            'mobile_airplane_count' => '1',
+            'mobile_airplane_speed' => '45',
+            'mobile_airplane_size' => 'md',
+            'mobile_airplane_path' => 'random',
+            'mobile_airplane_color' => '#059669',
+            'mobile_airplane_accent_color' => '#0f172a',
+            'mobile_airplane_wing_dot_enabled' => '1',
+            'mobile_airplane_wing_dot_color' => '#f59e0b',
+            'mobile_airplane_trail' => '1',
             'sec_show_events' => '1',
             'sec_show_offers' => '1',
             'sec_show_destinations' => '1',
@@ -86,7 +97,7 @@ class SiteSetting extends Model
                 }
             }
             $merged = array_merge($defaults, $rows);
-            foreach (['template_theme', 'default_locale', 'airplane_vehicle', 'airplane_count', 'airplane_speed', 'airplane_size', 'airplane_path', 'airplane_color', 'airplane_accent_color', 'airplane_wing_dot_color', 'currency_symbol'] as $requiredKey) {
+            foreach (['template_theme', 'default_locale', 'airplane_vehicle', 'airplane_count', 'airplane_speed', 'airplane_size', 'airplane_path', 'airplane_color', 'airplane_accent_color', 'airplane_wing_dot_color', 'mobile_airplane_vehicle', 'mobile_airplane_count', 'mobile_airplane_speed', 'mobile_airplane_size', 'mobile_airplane_path', 'mobile_airplane_color', 'mobile_airplane_accent_color', 'mobile_airplane_wing_dot_color', 'currency_symbol'] as $requiredKey) {
                 if (trim((string) ($merged[$requiredKey] ?? '')) === '') {
                     $merged[$requiredKey] = $defaults[$requiredKey];
                 }

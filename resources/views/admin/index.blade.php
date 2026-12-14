@@ -693,7 +693,7 @@
                     </div>
 
                     <div class="space-y-3 text-xs">
-                        <h3 data-i18n="adm_h_airplane" class="text-base font-bold text-slate-900">✈️ Flying Vehicle Animation</h3>
+                        <h3 data-i18n="adm_h_airplane" class="text-base font-bold text-slate-900">✈️ Flying Vehicle Animation (PC / Desktop)</h3>
                         <label class="flex items-center gap-2"><input id="set-plane-enabled" type="checkbox"> <span data-i18n="lbl_enable_plane">Enable Flying Vehicle Around Page</span></label>
                         <div class="grid grid-cols-2 gap-2">
                             <div>
@@ -761,6 +761,78 @@
                                 <span id="plane-preview-meta" class="font-mono text-[11px] font-semibold text-emerald-700">Jet · 1x · 34px</span>
                             </div>
                             <div id="plane-2d-preview-stage" class="mt-3 flex min-h-[124px] flex-wrap items-center justify-center gap-5 rounded-xl border border-dashed border-sky-200 bg-white/85 p-5"></div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-2 space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="text-base font-bold text-slate-900">📱 Mobile App Device — Flying Vehicle Configuration</h3>
+                            <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">Mobile App Only (Separate from PC)</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500">Mobile app devices use only this configuration and ignore the PC flying vehicle configuration above.</p>
+                        <label class="flex items-center gap-2"><input id="set-mobile-plane-enabled" type="checkbox"> <span>Enable Flying Vehicle on Mobile App Device</span></label>
+                        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                            <div>
+                                <label class="font-medium">Vehicle Type (2D)</label>
+                                <select id="set-mobile-plane-vehicle" onchange="updatePlanePreview('mobile-')" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2">
+                                    <option value="jet">Classic Jet Airplane</option>
+                                    <option value="airliner">Commercial Airliner</option>
+                                    <option value="ship">Big Ship (Titanic)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="font-medium">Number of Vehicles (1–6)</label>
+                                <input id="set-mobile-plane-count" type="number" min="1" max="6" value="1" oninput="updatePlanePreview('mobile-')" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2">
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between">
+                                    <label class="font-medium">Flight Speed</label>
+                                    <span id="set-mobile-plane-speed-val" class="font-mono text-[11px] font-bold text-emerald-700">45 px/s</span>
+                                </div>
+                                <input id="set-mobile-plane-speed" type="range" min="20" max="220" step="5" value="45" oninput="document.getElementById('set-mobile-plane-speed-val').textContent = this.value + ' px/s'" class="mt-2 w-full accent-emerald-600">
+                            </div>
+                            <div>
+                                <label class="font-medium">Vehicle Size</label>
+                                <select id="set-mobile-plane-size" onchange="updatePlanePreview('mobile-')" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2">
+                                    <option value="sm">Small (24px)</option>
+                                    <option value="md">Medium (34px)</option>
+                                    <option value="lg">Large (46px)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                            <div>
+                                <label class="font-medium">Flight Path</label>
+                                <select id="set-mobile-plane-path" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2">
+                                    <option value="random">Random Roaming (All Over Page)</option>
+                                    <option value="perimeter">Around Page Edges</option>
+                                    <option value="figure8">Figure-8 Scenic</option>
+                                    <option value="diagonal">Diagonal Cruise</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="font-medium">Body Color</label>
+                                <input id="set-mobile-plane-color" type="color" value="#059669" oninput="updatePlanePreview('mobile-')" class="mt-1 h-9 w-full rounded-xl border border-stone-200 bg-white px-1 py-1">
+                            </div>
+                            <div>
+                                <label class="font-medium">Head &amp; Tail Color</label>
+                                <input id="set-mobile-plane-accent-color" type="color" value="#0f172a" oninput="updatePlanePreview('mobile-')" class="mt-1 h-9 w-full rounded-xl border border-stone-200 bg-white px-1 py-1">
+                            </div>
+                            <div>
+                                <label class="font-medium">Second Color</label>
+                                <input id="set-mobile-plane-wing-color" type="color" value="#f59e0b" oninput="updatePlanePreview('mobile-')" class="mt-1 h-9 w-full rounded-xl border border-stone-200 bg-white px-1 py-1">
+                            </div>
+                            <div class="flex flex-col justify-end gap-1.5 pb-1">
+                                <label class="flex items-center gap-2"><input id="set-mobile-plane-wing-dot" type="checkbox" onchange="updatePlanePreview('mobile-')"> <span>Second Color</span></label>
+                                <label class="flex items-center gap-2"><input id="set-mobile-plane-trail" type="checkbox"> <span>Smoke</span></label>
+                            </div>
+                        </div>
+                        <div class="rounded-2xl border border-sky-200 bg-gradient-to-r from-sky-50 via-white to-emerald-50 p-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Mobile 2D Live Vehicle Preview</span>
+                                <span id="mobile-plane-preview-meta" class="font-mono text-[11px] font-semibold text-emerald-700">Jet · 1x · 34px</span>
+                            </div>
+                            <div id="mobile-plane-2d-preview-stage" class="mt-3 flex min-h-[110px] flex-wrap items-center justify-center gap-5 rounded-xl border border-dashed border-sky-200 bg-white/85 p-4"></div>
                         </div>
                     </div>
 
@@ -1860,6 +1932,21 @@
             document.getElementById('set-plane-trail').checked = s.airplane_trail === '1';
             updatePlanePreview();
 
+            document.getElementById('set-mobile-plane-enabled').checked = (s.mobile_airplane_enabled ?? '1') === '1';
+            document.getElementById('set-mobile-plane-vehicle').value = s.mobile_airplane_vehicle || 'jet';
+            document.getElementById('set-mobile-plane-count').value = Math.max(1, Math.min(6, Number(s.mobile_airplane_count) || 1));
+            const mobileSpeedNum = Number(s.mobile_airplane_speed) || 45;
+            document.getElementById('set-mobile-plane-speed').value = mobileSpeedNum;
+            document.getElementById('set-mobile-plane-speed-val').textContent = mobileSpeedNum + ' px/s';
+            document.getElementById('set-mobile-plane-size').value = s.mobile_airplane_size || 'md';
+            document.getElementById('set-mobile-plane-path').value = s.mobile_airplane_path || 'random';
+            document.getElementById('set-mobile-plane-color').value = s.mobile_airplane_color || '#059669';
+            document.getElementById('set-mobile-plane-accent-color').value = s.mobile_airplane_accent_color || '#0f172a';
+            document.getElementById('set-mobile-plane-wing-dot').checked = (s.mobile_airplane_wing_dot_enabled ?? '1') === '1';
+            document.getElementById('set-mobile-plane-wing-color').value = s.mobile_airplane_wing_dot_color || '#f59e0b';
+            document.getElementById('set-mobile-plane-trail').checked = (s.mobile_airplane_trail ?? '1') === '1';
+            updatePlanePreview('mobile-');
+
             document.getElementById('set-template').value = s.template_theme || 'emerald-editorial';
             document.getElementById('set-default-locale').value = s.default_locale || 'en';
             document.getElementById('set-show-demo-login').checked = (s.show_demo_login ?? '1') === '1';
@@ -2692,19 +2779,19 @@
             }
         });
 
-        function updatePlanePreview() {
-            const stage = document.getElementById('plane-2d-preview-stage');
-            const meta = document.getElementById('plane-preview-meta');
+        function updatePlanePreview(prefix = '') {
+            const stage = document.getElementById(`${prefix}plane-2d-preview-stage`);
+            const meta = document.getElementById(`${prefix}plane-preview-meta`);
             if (!stage || typeof window.renderTravelerVehicleSvg !== 'function') return;
 
-            const vehicle = document.getElementById('set-plane-vehicle')?.value || 'jet';
-            const count = Math.max(1, Math.min(6, parseInt(document.getElementById('set-plane-count')?.value || '1', 10) || 1));
-            const sizeKey = document.getElementById('set-plane-size')?.value || 'md';
+            const vehicle = document.getElementById(`set-${prefix}plane-vehicle`)?.value || 'jet';
+            const count = Math.max(1, Math.min(6, parseInt(document.getElementById(`set-${prefix}plane-count`)?.value || '1', 10) || 1));
+            const sizeKey = document.getElementById(`set-${prefix}plane-size`)?.value || 'md';
             const sizePx = ({ sm: 24, md: 34, lg: 46 })[sizeKey] || 34;
-            const bodyColor = document.getElementById('set-plane-color')?.value || '#059669';
-            const accentColor = document.getElementById('set-plane-accent-color')?.value || '#0f172a';
-            const dotColor = document.getElementById('set-plane-wing-color')?.value || '#f59e0b';
-            const showDots = Boolean(document.getElementById('set-plane-wing-dot')?.checked);
+            const bodyColor = document.getElementById(`set-${prefix}plane-color`)?.value || '#059669';
+            const accentColor = document.getElementById(`set-${prefix}plane-accent-color`)?.value || '#0f172a';
+            const dotColor = document.getElementById(`set-${prefix}plane-wing-color`)?.value || '#f59e0b';
+            const showDots = Boolean(document.getElementById(`set-${prefix}plane-wing-dot`)?.checked);
 
             const labels = {
                 jet: 'Classic Jet',
@@ -2743,6 +2830,17 @@
                 airplane_wing_dot_enabled: document.getElementById('set-plane-wing-dot').checked ? '1' : '0',
                 airplane_wing_dot_color: document.getElementById('set-plane-wing-color').value,
                 airplane_trail: document.getElementById('set-plane-trail').checked ? '1' : '0',
+                mobile_airplane_enabled: document.getElementById('set-mobile-plane-enabled').checked ? '1' : '0',
+                mobile_airplane_vehicle: document.getElementById('set-mobile-plane-vehicle').value,
+                mobile_airplane_count: String(Math.max(1, Math.min(6, parseInt(document.getElementById('set-mobile-plane-count').value || '1', 10) || 1))),
+                mobile_airplane_speed: String(document.getElementById('set-mobile-plane-speed').value),
+                mobile_airplane_size: document.getElementById('set-mobile-plane-size').value,
+                mobile_airplane_path: document.getElementById('set-mobile-plane-path').value,
+                mobile_airplane_color: document.getElementById('set-mobile-plane-color').value,
+                mobile_airplane_accent_color: document.getElementById('set-mobile-plane-accent-color').value,
+                mobile_airplane_wing_dot_enabled: document.getElementById('set-mobile-plane-wing-dot').checked ? '1' : '0',
+                mobile_airplane_wing_dot_color: document.getElementById('set-mobile-plane-wing-color').value,
+                mobile_airplane_trail: document.getElementById('set-mobile-plane-trail').checked ? '1' : '0',
                 sec_show_events: document.getElementById('sec-show-events').checked ? '1' : '0',
                 sec_show_offers: document.getElementById('sec-show-offers').checked ? '1' : '0',
                 sec_show_destinations: document.getElementById('sec-show-destinations').checked ? '1' : '0',
