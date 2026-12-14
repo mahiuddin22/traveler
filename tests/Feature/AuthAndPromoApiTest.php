@@ -336,4 +336,98 @@ class AuthAndPromoApiTest extends TestCase
             ->get('/admin')
             ->assertForbidden();
     }
+
+    public function test_bkash_booking_prebooking_and_admin_settings(): void
+    {
+        $admin = User::create([
+            'name' => 'Settings Admin',
+            'username' => 'settings_admin_bkash',
+            'email' => 'settings.admin.bkash@traveler.test',
+            'password_hash' => 'adminpass123',
+            'role' => User::ROLE_ADMIN,
+        ]);
+
+        $adminToken = $this->postJson('/api/auth/login', [
+            'identifier' => $admin->email,
+            'password' => 'adminpass123',
+        ])->json('data.token');
+
+        $this->withHeader('Authorization', 'Bearer ' . $adminToken)
+            ->getJson('/api/admin/settings')
+            ->assertOk()
+            ->assertJsonStructure(['data' => [
+                'bkash_sandbox',
+                'bkash_username',
+                'bkash_password',
+                'bkash_app_key',
+                'bkash_app_secret',
+            ]]);
+
+        $destination = Destination::create([
+            'name' => 'Sundarbans',
+            'slug' => 'sundarbans-bkash-test',
+            'region' => 'Khulna',
+            'is_featured' => false,
+        ]);
+
+        $package = Package::create([
+            'destination_id' => $destination->id,
+            'title' => 'Sundarbans Cruise',
+            'slug' => 'sundarbans-cruise-bkash-test',
+            'duration_days' => 2,
+            'price_per_person' => 3500,
+            'max_group_size' => 20,
+            'is_active' => true,
+        ]);
+
+        $tourEvent = TourEvent::create([
+            'package_id' => $package->id,
+            'title' => 'Sundarbans Batch',
+            'slug' => 'sundarbans-batch-bkash-test',
+            'starts_at' => now()->addDays(4),
+            'ends_at' => now()->addDays(6),
+            'price_per_person' => 3500,
+            'total_seats' => 20,
+            'is_active' => true,
+            'status' => 'upcoming',
+        ]);
+
+        $bookingRes = $this->postJson('/api/bookings', [
+            'package_id' => $package->id,
+            'tour_event_id' => $tourEvent->id,
+            'traveler_name' => 'Bkash Traveler',
+            'traveler_phone' => '01770618575',
+            'travel_date' => now()->addDays(4)->toDateString(),
+            'travelers_count' => 2,
+            'payment_method' => 'bkash',
+            'agreed_terms' => true,
+        ])->assertStatus(201)
+            ->assertJsonPath('data.payment_method', 'bkash')
+            ->assertJsonPath('data.payment_status', 'pending_gateway');
+
+        $bookingId = $bookingRes->json('data.id');
+        $this->assertStringContainsString('/payment/bkash/checkout', (string) $bookingRes->json('data.payment_url'));
+
+        $this->post('/payment/bkash/success?type=booking&id=' . $bookingId)
+            ->assertRedirect('/dashboard?payment=success');
+
+        $this->assertDatabaseHas('bookings', [
+            'id' => $bookingId,
+            'payment_method' => 'bkash',
+            'payment_status' => 'paid',
+            'status' => 'confirmed',
+        ]);
+
+        $prebookRes = $this->postJson('/api/prebookings', [
+            'package_id' => $package->id,
+            'traveler_name' => 'Bkash Prebooker',
+            'traveler_phone' => '01770618575',
+            'travelers_count' => 1,
+            'payment_method' => 'bkash',
+        ])->assertStatus(201)
+            ->assertJsonPath('data.payment_method', 'bkash')
+            ->assertJsonPath('data.payment_status', 'pending_gateway');
+
+        $this->assertStringContainsString('/payment/bkash/checkout', (string) $prebookRes->json('data.payment_url'));
+    }
 }

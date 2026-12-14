@@ -1002,6 +1002,37 @@
                             </div>
                         </div>
 
+                        <div class="rounded-2xl border border-pink-200 bg-pink-50/40 p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-pink-900">📱 bKash Tokenized Gateway (.env)</h4>
+                                    <p class="text-[11px] text-pink-700">Changes here update your <code class="font-mono">.env</code> file directly.</p>
+                                </div>
+                                <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-pink-200 bg-white px-3 py-1.5 font-semibold text-pink-900">
+                                    <input id="set-bkash-sandbox" type="checkbox" class="h-4 w-4 accent-pink-600">
+                                    <span>Sandbox (Test Mode)</span>
+                                </label>
+                            </div>
+                            <div class="grid gap-3 sm:grid-cols-2">
+                                <div>
+                                    <label class="font-medium text-slate-700">BKASH_USERNAME</label>
+                                    <input id="set-bkash-username" type="text" placeholder="sandboxTokenizedUser02" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 font-mono">
+                                </div>
+                                <div>
+                                    <label class="font-medium text-slate-700">BKASH_PASSWORD</label>
+                                    <input id="set-bkash-password" type="password" autocomplete="new-password" placeholder="bKash Merchant Password" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 font-mono">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="font-medium text-slate-700">BKASH_APP_KEY</label>
+                                <input id="set-bkash-app-key" type="text" placeholder="bKash App Key" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 font-mono">
+                            </div>
+                            <div>
+                                <label class="font-medium text-slate-700">BKASH_APP_SECRET</label>
+                                <input id="set-bkash-app-secret" type="password" autocomplete="new-password" placeholder="bKash App Secret" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 font-mono">
+                            </div>
+                        </div>
+
                         <div class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
                             <div>
                                 <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-900">🔐 Google Login — Tourists Only (.env)</h4>
@@ -1817,6 +1848,11 @@
             document.getElementById('set-ssl-sandbox').checked = (s.sslcommerz_sandbox ?? '1') === '1';
             document.getElementById('set-ssl-store-id').value = s.sslcommerz_store_id || '';
             document.getElementById('set-ssl-store-password').value = s.sslcommerz_store_password || '';
+            document.getElementById('set-bkash-sandbox').checked = (s.bkash_sandbox ?? '1') === '1';
+            document.getElementById('set-bkash-username').value = s.bkash_username || '';
+            document.getElementById('set-bkash-password').value = s.bkash_password || '';
+            document.getElementById('set-bkash-app-key').value = s.bkash_app_key || '';
+            document.getElementById('set-bkash-app-secret').value = s.bkash_app_secret || '';
             document.getElementById('set-google-client-id').value = s.google_client_id || '';
             document.getElementById('set-google-client-secret').value = s.google_client_secret || '';
             document.getElementById('set-google-redirect-uri').value = s.google_redirect_uri || '';
@@ -2737,6 +2773,11 @@
                 sslcommerz_sandbox: document.getElementById('set-ssl-sandbox').checked ? '1' : '0',
                 sslcommerz_store_id: document.getElementById('set-ssl-store-id').value.trim(),
                 sslcommerz_store_password: document.getElementById('set-ssl-store-password').value.trim(),
+                bkash_sandbox: document.getElementById('set-bkash-sandbox').checked ? '1' : '0',
+                bkash_username: document.getElementById('set-bkash-username').value.trim(),
+                bkash_password: document.getElementById('set-bkash-password').value.trim(),
+                bkash_app_key: document.getElementById('set-bkash-app-key').value.trim(),
+                bkash_app_secret: document.getElementById('set-bkash-app-secret').value.trim(),
                 google_client_id: document.getElementById('set-google-client-id').value.trim(),
                 google_client_secret: document.getElementById('set-google-client-secret').value.trim(),
                 google_redirect_uri: document.getElementById('set-google-redirect-uri').value.trim(),

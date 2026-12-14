@@ -654,6 +654,11 @@ class AdminConsoleController extends Controller
             'sslcommerz_sandbox' => filter_var(env('SSLCOMMERZ_SANDBOX', true), FILTER_VALIDATE_BOOLEAN) ? '1' : '0',
             'sslcommerz_store_id' => (string) env('SSLCOMMERZ_STORE_ID', ''),
             'sslcommerz_store_password' => (string) env('SSLCOMMERZ_STORE_PASSWORD', ''),
+            'bkash_sandbox' => filter_var(env('BKASH_SANDBOX', true), FILTER_VALIDATE_BOOLEAN) ? '1' : '0',
+            'bkash_username' => (string) env('BKASH_USERNAME', ''),
+            'bkash_password' => (string) env('BKASH_PASSWORD', ''),
+            'bkash_app_key' => (string) env('BKASH_APP_KEY', ''),
+            'bkash_app_secret' => (string) env('BKASH_APP_SECRET', ''),
             'google_client_id' => (string) env('GOOGLE_CLIENT_ID', ''),
             'google_client_secret' => (string) env('GOOGLE_CLIENT_SECRET', ''),
             'google_redirect_uri' => (string) env('GOOGLE_REDIRECT_URI', ''),
@@ -679,6 +684,21 @@ class AdminConsoleController extends Controller
         if ($request->has('sslcommerz_store_password')) {
             $envUpdates['SSLCOMMERZ_STORE_PASSWORD'] = (string) $request->input('sslcommerz_store_password', '');
         }
+        if ($request->has('bkash_sandbox')) {
+            $envUpdates['BKASH_SANDBOX'] = filter_var($request->input('bkash_sandbox'), FILTER_VALIDATE_BOOLEAN) ? 'true' : 'false';
+        }
+        if ($request->has('bkash_username')) {
+            $envUpdates['BKASH_USERNAME'] = (string) $request->input('bkash_username', '');
+        }
+        if ($request->has('bkash_password')) {
+            $envUpdates['BKASH_PASSWORD'] = (string) $request->input('bkash_password', '');
+        }
+        if ($request->has('bkash_app_key')) {
+            $envUpdates['BKASH_APP_KEY'] = (string) $request->input('bkash_app_key', '');
+        }
+        if ($request->has('bkash_app_secret')) {
+            $envUpdates['BKASH_APP_SECRET'] = (string) $request->input('bkash_app_secret', '');
+        }
         if ($request->has('google_client_id')) {
             $envUpdates['GOOGLE_CLIENT_ID'] = (string) $request->input('google_client_id', '');
         }
@@ -699,6 +719,11 @@ class AdminConsoleController extends Controller
             'sslcommerz_sandbox' => ($envUpdates['SSLCOMMERZ_SANDBOX'] ?? (filter_var(env('SSLCOMMERZ_SANDBOX', true), FILTER_VALIDATE_BOOLEAN) ? 'true' : 'false')) === 'true' ? '1' : '0',
             'sslcommerz_store_id' => $envUpdates['SSLCOMMERZ_STORE_ID'] ?? (string) env('SSLCOMMERZ_STORE_ID', ''),
             'sslcommerz_store_password' => $envUpdates['SSLCOMMERZ_STORE_PASSWORD'] ?? (string) env('SSLCOMMERZ_STORE_PASSWORD', ''),
+            'bkash_sandbox' => ($envUpdates['BKASH_SANDBOX'] ?? (filter_var(env('BKASH_SANDBOX', true), FILTER_VALIDATE_BOOLEAN) ? 'true' : 'false')) === 'true' ? '1' : '0',
+            'bkash_username' => $envUpdates['BKASH_USERNAME'] ?? (string) env('BKASH_USERNAME', ''),
+            'bkash_password' => $envUpdates['BKASH_PASSWORD'] ?? (string) env('BKASH_PASSWORD', ''),
+            'bkash_app_key' => $envUpdates['BKASH_APP_KEY'] ?? (string) env('BKASH_APP_KEY', ''),
+            'bkash_app_secret' => $envUpdates['BKASH_APP_SECRET'] ?? (string) env('BKASH_APP_SECRET', ''),
             'google_client_id' => $envUpdates['GOOGLE_CLIENT_ID'] ?? (string) env('GOOGLE_CLIENT_ID', ''),
             'google_client_secret' => $envUpdates['GOOGLE_CLIENT_SECRET'] ?? (string) env('GOOGLE_CLIENT_SECRET', ''),
             'google_redirect_uri' => $envUpdates['GOOGLE_REDIRECT_URI'] ?? (string) env('GOOGLE_REDIRECT_URI', ''),

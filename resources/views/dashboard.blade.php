@@ -141,7 +141,8 @@
                                     <th data-i18n="tbl_travelers" class="pb-3 pr-3">Travelers</th>
                                     <th data-i18n="tbl_promo" class="pb-3 pr-3">Promo</th>
                                     <th data-i18n="tbl_final_total" class="pb-3 pr-3">Final Total</th>
-                                    <th data-i18n="tbl_status" class="pb-3">Status</th>
+                                    <th data-i18n="tbl_status" class="pb-3 pr-3">Status</th>
+                                    <th class="pb-3">Payment</th>
                                 </tr>
                             </thead>
                             <tbody id="bookings-table-body" class="divide-y divide-stone-100"></tbody>
@@ -234,7 +235,9 @@
             const tableBody = document.getElementById('bookings-table-body');
             const pagerEl = document.getElementById('bookings-pagination');
 
-            mobileList.innerHTML = slice.map((b) => `
+            mobileList.innerHTML = slice.map((b) => {
+                const canPay = b.payment_status !== 'paid' && b.status !== 'cancelled';
+                return `
                 <div class="rounded-2xl border border-stone-200 p-4">
                     <div class="flex items-center justify-between">
                         <span class="font-mono text-xs font-bold text-slate-900">${escapeHtml(b.booking_code || ('TRV-' + b.id))}</span>
@@ -245,10 +248,18 @@
                         <span>Date: ${formatDate(b.travel_date)}</span>
                         <span>Total: <strong>৳${Number(b.final_total).toLocaleString()}</strong></span>
                     </div>
+                    ${canPay ? `
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <a href="/payment/bkash/checkout?type=booking&id=${b.id}" class="rounded-lg bg-pink-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-pink-700">Pay bKash</a>
+                            <a href="/payment/sslcommerz/checkout?type=booking&id=${b.id}" class="rounded-lg bg-sky-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-sky-700">Pay SSLCommerz</a>
+                        </div>
+                    ` : `<p class="mt-2 text-[11px] font-semibold text-emerald-700">Paid via ${escapeHtml(b.payment_method || 'gateway')}</p>`}
                 </div>
-            `).join('');
+            `}).join('');
 
-            tableBody.innerHTML = slice.map((b) => `
+            tableBody.innerHTML = slice.map((b) => {
+                const canPay = b.payment_status !== 'paid' && b.status !== 'cancelled';
+                return `
                 <tr>
                     <td class="py-3 pr-3 font-mono font-semibold text-slate-900">${escapeHtml(b.booking_code || ('TRV-' + b.id))}</td>
                     <td class="py-3 pr-3 font-medium text-slate-800">${escapeHtml(b.package?.title || 'Package')}</td>
@@ -256,9 +267,17 @@
                     <td class="py-3 pr-3 text-slate-600">${b.travelers_count}</td>
                     <td class="py-3 pr-3">${b.promo_code ? `<span class="rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">${escapeHtml(b.promo_code)}</span>` : '—'}</td>
                     <td class="py-3 pr-3 font-bold text-slate-900">৳${Number(b.final_total).toLocaleString()}</td>
-                    <td class="py-3"><span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${statusBadgeClass(b.status)}">${escapeHtml(b.status)}</span></td>
+                    <td class="py-3 pr-3"><span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${statusBadgeClass(b.status)}">${escapeHtml(b.status)}</span></td>
+                    <td class="py-3">
+                        ${canPay ? `
+                            <div class="flex flex-wrap gap-1.5">
+                                <a href="/payment/bkash/checkout?type=booking&id=${b.id}" class="rounded-lg bg-pink-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-pink-700">bKash</a>
+                                <a href="/payment/sslcommerz/checkout?type=booking&id=${b.id}" class="rounded-lg bg-sky-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-sky-700">SSLCommerz</a>
+                            </div>
+                        ` : `<span class="inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold capitalize text-emerald-700">${escapeHtml(b.payment_status || 'paid')}</span>`}
+                    </td>
                 </tr>
-            `).join('');
+            `}).join('');
 
             if (pagerEl) {
                 pagerEl.innerHTML = totalPages <= 1 ? '' : `

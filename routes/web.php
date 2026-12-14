@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController as ApiAuthController;
+use App\Http\Controllers\Web\BkashController;
 use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\SslCommerzController;
 use App\Models\Destination;
@@ -20,6 +21,12 @@ Route::prefix('payment/sslcommerz')->name('sslcommerz.')->group(function () {
     Route::match(['get', 'post'], '/success', [SslCommerzController::class, 'success'])->name('success');
     Route::match(['get', 'post'], '/fail', [SslCommerzController::class, 'fail'])->name('fail');
     Route::match(['get', 'post'], '/cancel', [SslCommerzController::class, 'cancel'])->name('cancel');
+});
+Route::prefix('payment/bkash')->name('bkash.')->group(function () {
+    Route::get('/checkout', [BkashController::class, 'checkout'])->name('checkout');
+    Route::get('/callback', [BkashController::class, 'callback'])->name('callback');
+    Route::match(['get', 'post'], '/success', [BkashController::class, 'success'])->name('success');
+    Route::match(['get', 'post'], '/cancel', [BkashController::class, 'cancel'])->name('cancel');
 });
 Route::view('/dashboard', 'dashboard')->middleware('user.web')->name('dashboard');
 Route::view('/admin', 'admin.index')->middleware('admin.web')->name('admin');

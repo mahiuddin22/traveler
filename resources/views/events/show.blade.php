@@ -143,12 +143,19 @@
                         </div>
                         <div>
                             <label data-i18n="pay_method_label" class="block font-semibold text-slate-700">Payment Method</label>
-                            <div class="mt-1.5 grid grid-cols-2 gap-2">
+                            <div class="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
                                 <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2.5 transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/70">
                                     <input type="radio" name="ev_payment_method" value="sslcommerz" checked class="accent-emerald-600">
                                     <div>
                                         <span class="block font-bold text-slate-800">SSLCommerz</span>
-                                        <span class="block text-[10px] text-slate-500">Card / bKash / Nagad</span>
+                                        <span class="block text-[10px] text-slate-500">Card / Nagad / Bank</span>
+                                    </div>
+                                </label>
+                                <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2.5 transition has-[:checked]:border-pink-600 has-[:checked]:bg-pink-50/70">
+                                    <input type="radio" name="ev_payment_method" value="bkash" class="accent-pink-600">
+                                    <div>
+                                        <span class="block font-bold text-pink-700">bKash</span>
+                                        <span class="block text-[10px] text-slate-500">bKash Wallet</span>
                                     </div>
                                 </label>
                                 <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2.5 transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/70">
@@ -287,6 +294,14 @@
             const sub = EV_PRICE * count;
             const total = Math.max(0, sub - evDiscount);
 
+            const isGateway = paymentMethod === 'sslcommerz' || paymentMethod === 'bkash';
+            const gatewayLabel = paymentMethod === 'bkash' ? 'bKash (Online)' : (paymentMethod === 'sslcommerz' ? 'SSLCommerz (Online)' : 'Pay Cash');
+            const gatewayNote = paymentMethod === 'bkash'
+                ? 'You will be redirected to bKash to complete your payment.'
+                : (paymentMethod === 'sslcommerz'
+                    ? 'You will be redirected to SSLCommerz to complete your payment.'
+                    : 'Your seat will be reserved. Pay cash at check-in or counter.');
+
             const confirmed = await window.TravelerConfirmBooking({
                 badge: 'Tour Event Booking',
                 title: 'Confirm Your Booking',
@@ -294,14 +309,12 @@
                 traveler: document.getElementById('ev-name').value.trim(),
                 date: EV_DATE,
                 guests: count + ' person(s)',
-                paymentLabel: paymentMethod === 'sslcommerz' ? 'SSLCommerz (Online)' : 'Pay Cash',
+                paymentLabel: gatewayLabel,
                 discountText: evDiscount > 0 ? ('-' + EV_CURR + evDiscount.toLocaleString()) : '',
                 totalLabel: 'Final Payable',
                 totalText: EV_CURR + total.toLocaleString(),
-                note: paymentMethod === 'sslcommerz'
-                    ? 'You will be redirected to SSLCommerz to complete your payment.'
-                    : 'Your seat will be reserved. Pay cash at check-in or counter.',
-                confirmText: paymentMethod === 'sslcommerz' ? 'Proceed to Payment' : 'Confirm Booking',
+                note: gatewayNote,
+                confirmText: isGateway ? 'Proceed to Payment' : 'Confirm Booking',
             });
             if (!confirmed) return;
 
