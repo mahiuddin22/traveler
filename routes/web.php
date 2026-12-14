@@ -30,7 +30,9 @@ Route::prefix('payment/bkash')->name('bkash.')->group(function () {
     Route::match(['get', 'post'], '/cancel', [BkashController::class, 'cancel'])->name('cancel');
 });
 Route::view('/dashboard', 'dashboard')->middleware('user.web')->name('dashboard');
-Route::view('/admin', 'admin.index')->middleware('admin.web')->name('admin');
+Route::get('/admin/{tab?}', function (?string $tab = null) {
+    return view('admin.index', ['initialAdminTab' => $tab]);
+})->where('tab', '[a-z0-9_-]+')->middleware('admin.web')->name('admin');
 
 Route::get('/gallery', function () {
     $mediaItems = MediaItem::query()

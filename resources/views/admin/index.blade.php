@@ -1257,7 +1257,7 @@
             document.getElementById('admin-page-subtitle').textContent = sub;
         }
 
-        function switchAdminTab(tab) {
+        function switchAdminTab(tab, pushHistory = true) {
             if (!document.getElementById('tab-' + tab)) tab = 'overview';
             if (activeAdminTab && activeAdminTab !== tab) {
                 resetUnsavedAdminForms();
@@ -1265,7 +1265,10 @@
             activeAdminTab = tab;
             localStorage.setItem('traveler_admin_active_tab', tab);
             try {
-                window.history.replaceState(null, '', '#tab=' + encodeURIComponent(tab));
+                const nextPath = tab === 'overview' ? '/admin' : '/admin/' + encodeURIComponent(tab);
+                if (window.location.pathname !== nextPath || window.location.hash) {
+                    window.history[pushHistory ? 'pushState' : 'replaceState']({ tab }, '', nextPath);
+                }
             } catch {}
 
             document.querySelectorAll('.admin-tab').forEach((el) => el.classList.add('hidden'));
@@ -1294,6 +1297,11 @@
         }
 
         window.addEventListener('traveler:langchange', () => updateAdminHeaderTitle(activeAdminTab));
+
+        window.addEventListener('popstate', () => {
+            const pathMatch = window.location.pathname.match(/^\/admin\/([a-z0-9_-]+)$/i);
+            switchAdminTab(pathMatch?.[1] || 'overview', false);
+        });
 
         document.querySelectorAll('.admin-nav-btn').forEach((btn) => {
             btn.addEventListener('click', () => switchAdminTab(btn.dataset.tab));
@@ -2952,9 +2960,11 @@
 
             document.getElementById('admin-shell').classList.remove('hidden');
 
+            const serverTab = @js($initialAdminTab ?? null);
+            const pathTabMatch = window.location.pathname.match(/^\/admin\/([a-z0-9_-]+)$/i);
             const hashTabMatch = window.location.hash.match(/tab=([a-z0-9_-]+)/i);
-            const restoredTab = hashTabMatch?.[1] || localStorage.getItem('traveler_admin_active_tab') || 'overview';
-            switchAdminTab(restoredTab);
+            const restoredTab = serverTab || pathTabMatch?.[1] || hashTabMatch?.[1] || localStorage.getItem('traveler_admin_active_tab') || 'overview';
+            switchAdminTab(restoredTab, false);
             const restoredSubtab = localStorage.getItem('traveler_admin_settings_subtab') || 'general';
             switchSettingsSubtab(restoredSubtab);
             document.getElementById('admin-user-badge').textContent = `Admin: ${user.name}`;

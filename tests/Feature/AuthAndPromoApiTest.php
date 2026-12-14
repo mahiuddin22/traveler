@@ -373,6 +373,10 @@ class AuthAndPromoApiTest extends TestCase
             ->get('/admin')
             ->assertOk();
 
+        $this->withUnencryptedCookie('traveler_auth_token', $adminToken)
+            ->get('/admin/prebookings')
+            ->assertOk();
+
         // A regular user's token cookie is still forbidden from /admin
         $touristToken = \App\Models\ApiToken::issueFor($tourist, 'google');
         $this->withUnencryptedCookie('traveler_auth_token', $touristToken)
