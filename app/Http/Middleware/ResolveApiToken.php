@@ -18,7 +18,7 @@ class ResolveApiToken
             $token = ApiToken::findValidToken($bearer);
 
             if ($token && $token->user) {
-                $token->forceFill(['last_used_at' => now()])->saveQuietly();
+                $token->touchActivity();
                 Auth::setUser($token->user);
                 $request->setUserResolver(fn () => $token->user);
             }

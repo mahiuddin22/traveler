@@ -21,6 +21,7 @@ trait ResolvesWebAuthUser
             $token = ApiToken::findValidToken($cookieToken);
 
             if ($token && $token->user) {
+                $token->touchActivity();
                 Auth::setUser($token->user);
                 $request->setUserResolver(fn () => $token->user);
 

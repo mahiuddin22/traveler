@@ -236,6 +236,12 @@ class AuthController extends Controller
 
     public function logout(Request $request): JsonResponse
     {
+        ApiToken::revokePlainTextToken($request->bearerToken());
+        $cookieToken = $request->cookie('traveler_auth_token');
+        if (is_string($cookieToken) && $cookieToken !== '') {
+            ApiToken::revokePlainTextToken($cookieToken);
+        }
+
         $user = $request->user();
         if ($user) {
             ActivityLog::record(
