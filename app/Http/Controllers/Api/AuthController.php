@@ -176,6 +176,8 @@ class AuthController extends Controller
     {
         $validated = $request->validate([
             'id_token' => ['nullable', 'string'],
+            'credential' => ['nullable', 'string'],
+            'token' => ['nullable', 'string'],
             'google_id' => ['nullable', 'string', 'max:150'],
             'email' => ['nullable', 'email', 'max:150'],
             'name' => ['nullable', 'string', 'max:120'],
@@ -306,10 +308,22 @@ class AuthController extends Controller
             $target = '/';
         }
 
-        $state = Str::random(40);
+        $appRedirect = $this->sanitizeMobileAppRedirect((string) $request->query('app_redirect', ''));
+        $isMobile = $appRedirect !== null
+            || $request->query('platform') === 'android'
+            || $request->boolean('mobile');
+
+        if ($isMobile && $appRedirect === null) {
+            $appRedirect = 'traveler://auth/google/callback';
+        }
+
+        $nonce = Str::random(32);
+        $state = $this->buildSignedGoogleState($nonce, $appRedirect);
+
         session([
             'google_oauth_state' => $state,
             'google_oauth_redirect' => $target,
+            'google_oauth_app_redirect' => $appRedirect,
         ]);
 
         $query = http_build_query([
@@ -330,14 +344,28 @@ class AuthController extends Controller
         $state = (string) $request->query('state', '');
         $expectedState = (string) session()->pull('google_oauth_state', '');
         $redirectTarget = (string) session()->pull('google_oauth_redirect', '/');
+        $sessionAppRedirect = $this->sanitizeMobileAppRedirect((string) session()->pull('google_oauth_app_redirect', ''));
 
-        if ($request->filled('error') || $state === '' || ! hash_equals($expectedState, $state)) {
-            return redirect('/login?google_error=' . urlencode('Google sign-in was cancelled or could not be verified.'));
+        $signedPayload = $this->verifySignedGoogleState($state);
+        $stateMatchesSession = $expectedState !== '' && hash_equals($expectedState, $state);
+        $appRedirect = $sessionAppRedirect ?? $this->sanitizeMobileAppRedirect((string) ($signedPayload['app_redirect'] ?? ''));
+
+        $errorRedirect = function (string $message) use ($appRedirect) {
+            if ($appRedirect !== null) {
+                $separator = str_contains($appRedirect, '?') ? '&' : '?';
+                return redirect()->away($appRedirect . $separator . 'error=' . urlencode($message));
+            }
+
+            return redirect('/login?google_error=' . urlencode($message));
+        };
+
+        if ($request->filled('error') || $state === '' || (! $stateMatchesSession && $signedPayload === null)) {
+            return $errorRedirect('Google sign-in was cancelled or could not be verified.');
         }
 
         $code = (string) $request->query('code', '');
         if ($code === '') {
-            return redirect('/login?google_error=' . urlencode('Missing Google authorization code.'));
+            return $errorRedirect('Missing Google authorization code.');
         }
 
         $redirectUri = config('services.google.redirect') ?: url('/auth/google/callback');
@@ -351,7 +379,7 @@ class AuthController extends Controller
         ]);
 
         if (! $tokenRes->successful() || empty($tokenRes->json('access_token'))) {
-            return redirect('/login?google_error=' . urlencode('Could not verify Google sign-in token.'));
+            return $errorRedirect('Could not verify Google sign-in token.');
         }
 
         $userRes = Http::withToken($tokenRes->json('access_token'))
@@ -359,7 +387,7 @@ class AuthController extends Controller
             ->get('https://www.googleapis.com/oauth2/v3/userinfo');
 
         if (! $userRes->successful()) {
-            return redirect('/login?google_error=' . urlencode('Failed to fetch Google account profile.'));
+            return $errorRedirect('Failed to fetch Google account profile.');
         }
 
         $profile = $userRes->json();
@@ -369,7 +397,7 @@ class AuthController extends Controller
         $avatar = $profile['picture'] ?? null;
 
         if ($googleId === '' || $email === '') {
-            return redirect('/login?google_error=' . urlencode('Google account email is required.'));
+            return $errorRedirect('Google account email is required.');
         }
 
         $user = User::query()
@@ -379,7 +407,7 @@ class AuthController extends Controller
 
         if ($user) {
             if ($user->isAdmin()) {
-                return redirect('/login?google_error=' . urlencode('Google sign-in is only available for tourist accounts.'));
+                return $errorRedirect('Google sign-in is only available for tourist accounts.');
             }
 
             $user->forceFill([
@@ -412,6 +440,11 @@ class AuthController extends Controller
             $request->ip()
         );
 
+        if ($appRedirect !== null) {
+            $separator = str_contains($appRedirect, '?') ? '&' : '?';
+            return redirect()->away($appRedirect . $separator . 'token=' . urlencode($token));
+        }
+
         return response()
             ->view('auth.google-callback', [
                 'token' => $token,
@@ -421,11 +454,73 @@ class AuthController extends Controller
             ->withCookie(cookie('traveler_auth_token', $token, 60 * 24 * 30, '/', null, false, false));
     }
 
+    private function sanitizeMobileAppRedirect(string $raw): ?string
+    {
+        $trimmed = trim($raw);
+        if ($trimmed === '') {
+            return null;
+        }
+
+        // Restrict custom scheme redirects strictly to the Traveler mobile app callback
+        if (preg_match('#^traveler://auth(?:/[A-Za-z0-9._~/-]*)?$#', $trimmed) === 1) {
+            return $trimmed;
+        }
+
+        return null;
+    }
+
+    private function buildSignedGoogleState(string $nonce, ?string $appRedirect): string
+    {
+        $payload = base64_encode(json_encode([
+            'nonce' => $nonce,
+            'exp' => now()->addMinutes(15)->timestamp,
+            'app_redirect' => $appRedirect,
+        ], JSON_UNESCAPED_SLASHES));
+        $sig = hash_hmac('sha256', $payload, (string) config('app.key'));
+
+        return rtrim(strtr($payload, '+/', '-_'), '=') . '.' . $sig;
+    }
+
+    private function verifySignedGoogleState(string $state): ?array
+    {
+        if (! str_contains($state, '.')) {
+            return null;
+        }
+
+        [$encoded, $sig] = explode('.', $state, 2);
+        if ($encoded === '' || $sig === '') {
+            return null;
+        }
+
+        $b64 = strtr($encoded, '-_', '+/');
+        $pad = strlen($b64) % 4;
+        if ($pad > 0) {
+            $b64 .= str_repeat('=', 4 - $pad);
+        }
+
+        $expectedSig = hash_hmac('sha256', $b64, (string) config('app.key'));
+        if (! hash_equals($expectedSig, $sig)) {
+            return null;
+        }
+
+        $decoded = json_decode((string) base64_decode($b64, true), true);
+        if (! is_array($decoded)) {
+            return null;
+        }
+
+        if ((int) ($decoded['exp'] ?? 0) < now()->timestamp) {
+            return null;
+        }
+
+        return $decoded;
+    }
+
     private function resolveGoogleProfile(array $validated): ?array
     {
-        if (! empty($validated['id_token'])) {
+        $idToken = $validated['id_token'] ?? $validated['credential'] ?? $validated['token'] ?? null;
+        if (! empty($idToken)) {
             $response = Http::timeout(8)->get('https://oauth2.googleapis.com/tokeninfo', [
-                'id_token' => $validated['id_token'],
+                'id_token' => $idToken,
             ]);
 
             if (! $response->successful()) {
@@ -436,6 +531,15 @@ class AuthController extends Controller
 
             if (empty($payload['sub']) || empty($payload['email'])) {
                 return null;
+            }
+
+            $expectedClientId = (string) config('services.google.client_id', '');
+            if ($expectedClientId !== '') {
+                $aud = (string) ($payload['aud'] ?? '');
+                $azp = (string) ($payload['azp'] ?? '');
+                if ($aud !== $expectedClientId && $azp !== $expectedClientId) {
+                    return null;
+                }
             }
 
             return [

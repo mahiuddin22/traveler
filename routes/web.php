@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', HomeController::class)->name('home');
 Route::view('/login', 'auth.login')->name('login');
 Route::get('/auth/google', [ApiAuthController::class, 'redirectToGoogle'])->name('auth.google');
+Route::get('/auth/google/redirect', [ApiAuthController::class, 'redirectToGoogle'])->name('auth.google.redirect');
 Route::get('/auth/google/callback', [ApiAuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
 Route::get('/email/verify/{id}/{hash}', [ApiAuthController::class, 'verifyEmail'])->middleware('signed')->name('verification.verify');
 
