@@ -428,8 +428,29 @@
             document.getElementById('prebook-form')?.addEventListener('submit', async (e) => {
                 e.preventDefault();
                 const fb = document.getElementById('pb-feedback');
-                const count = parseInt(document.getElementById('pb-travelers').value || '1', 10);
+                const count = Math.max(1, parseInt(document.getElementById('pb-travelers').value || '1', 10));
                 const paymentMethod = document.querySelector('input[name="pb_payment_method"]:checked')?.value || 'cash';
+                const isGateway = paymentMethod === 'bkash';
+                const estimatedTotal = PKG_PRICE * count;
+
+                if (window.TravelerConfirmBooking) {
+                    const confirmed = await window.TravelerConfirmBooking({
+                        badge: 'Priority Pre-Booking',
+                        title: 'Confirm Your Booking',
+                        itemName: @js($package->title),
+                        traveler: document.getElementById('pb-name').value.trim(),
+                        date: document.getElementById('pb-date').value || 'Flexible',
+                        guests: count + ' person(s)',
+                        paymentLabel: isGateway ? 'bKash (Online)' : 'Pay Cash',
+                        totalLabel: 'Estimated Total',
+                        totalText: '৳' + estimatedTotal.toLocaleString(),
+                        note: isGateway
+                            ? 'You will be redirected to bKash to complete your payment.'
+                            : 'Your priority pre-booking will be reserved. Pay cash on arrival.',
+                        confirmText: isGateway ? 'Proceed to bKash Payment' : 'Confirm Pre-Booking',
+                    });
+                    if (!confirmed) return;
+                }
 
                 const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
                 const tk = window.TravelerAuth?.getToken();
