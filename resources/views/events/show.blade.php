@@ -144,16 +144,9 @@
                         <div>
                             <label data-i18n="pay_method_label" class="block font-semibold text-slate-700">Payment Method</label>
                             <div class="mt-1.5 grid grid-cols-1 gap-2">
-                                <label class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2.5 transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/70">
-                                    <span class="flex items-center gap-2.5">
-                                        <input type="radio" name="ev_payment_method" value="sslcommerz" checked class="accent-emerald-600">
-                                        <span class="font-bold text-slate-800">SSLCommerz</span>
-                                    </span>
-                                    <span class="text-[10px] font-medium text-slate-500">Card / Nagad / Bank</span>
-                                </label>
                                 <label class="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2.5 transition has-[:checked]:border-pink-600 has-[:checked]:bg-pink-50/70">
                                     <span class="flex items-center gap-2.5">
-                                        <input type="radio" name="ev_payment_method" value="bkash" class="accent-pink-600">
+                                        <input type="radio" name="ev_payment_method" value="bkash" checked class="accent-pink-600">
                                         <span class="font-bold text-pink-700">bKash</span>
                                     </span>
                                     <span class="text-[10px] font-medium text-pink-600">bKash Wallet</span>
@@ -315,13 +308,11 @@
             const sub = EV_PRICE * count;
             const total = Math.max(0, sub - evDiscount);
 
-            const isGateway = paymentMethod === 'sslcommerz' || paymentMethod === 'bkash';
-            const gatewayLabel = paymentMethod === 'bkash' ? 'bKash (Online)' : (paymentMethod === 'sslcommerz' ? 'SSLCommerz (Online)' : 'Pay Cash');
+            const isGateway = paymentMethod === 'bkash';
+            const gatewayLabel = paymentMethod === 'bkash' ? 'bKash (Online)' : 'Pay Cash';
             const gatewayNote = paymentMethod === 'bkash'
                 ? 'You will be redirected to bKash to complete your payment.'
-                : (paymentMethod === 'sslcommerz'
-                    ? 'You will be redirected to SSLCommerz to complete your payment.'
-                    : 'Your seat will be reserved. Pay cash at check-in or counter.');
+                : 'Your seat will be reserved. Pay cash at check-in or counter.';
 
             const confirmed = await window.TravelerConfirmBooking({
                 badge: 'Tour Event Booking',

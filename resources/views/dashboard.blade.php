@@ -256,7 +256,6 @@
                         <a href="${detailsUrl}" class="rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700">Tour Details &rarr;</a>
                         ${canPay ? `
                             <a href="/payment/bkash/checkout?type=booking&id=${b.id}" class="rounded-lg bg-pink-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-pink-700">Pay bKash</a>
-                            <a href="/payment/sslcommerz/checkout?type=booking&id=${b.id}" class="rounded-lg bg-sky-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-sky-700">Pay SSLCommerz</a>
                         ` : `<span class="text-[11px] font-semibold text-emerald-700">Paid via ${escapeHtml(b.payment_method || 'gateway')}</span>`}
                     </div>
                 </div>
@@ -283,7 +282,6 @@
                         ${canPay ? `
                             <div class="flex flex-wrap gap-1.5 whitespace-nowrap">
                                 <a href="/payment/bkash/checkout?type=booking&id=${b.id}" class="rounded-lg bg-pink-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-pink-700">bKash</a>
-                                <a href="/payment/sslcommerz/checkout?type=booking&id=${b.id}" class="rounded-lg bg-sky-600 px-2 py-1 text-[11px] font-semibold text-white hover:bg-sky-700">SSLCommerz</a>
                             </div>
                         ` : `<span class="inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold capitalize text-emerald-700">${escapeHtml(b.payment_status || 'paid')}</span>`}
                     </td>

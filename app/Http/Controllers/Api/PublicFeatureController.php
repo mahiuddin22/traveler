@@ -365,7 +365,7 @@ class PublicFeatureController extends Controller
             'traveler_phone' => ['nullable', 'string', 'max:30'],
             'preferred_date' => ['nullable', 'date', 'after_or_equal:today'],
             'travelers_count' => ['required', 'integer', 'min:1', 'max:50'],
-            'payment_method' => ['nullable', 'in:sslcommerz,bkash,cash'],
+            'payment_method' => ['nullable', 'in:bkash,cash'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
@@ -387,7 +387,7 @@ class PublicFeatureController extends Controller
             'preferred_date' => $validated['preferred_date'] ?? null,
             'travelers_count' => $travelersCount,
             'payment_method' => $paymentMethod,
-            'payment_status' => in_array($paymentMethod, ['sslcommerz', 'bkash'], true) ? 'pending_gateway' : 'unpaid',
+            'payment_status' => $paymentMethod === 'bkash' ? 'pending_gateway' : 'unpaid',
             'estimated_total' => $estimatedTotal,
             'notes' => $validated['notes'] ?? null,
             'status' => 'pending',
@@ -404,11 +404,9 @@ class PublicFeatureController extends Controller
 
         $preBooking->load('package:id,title,slug');
         $payload = $preBooking->toArray();
-        $payload['payment_url'] = match ($paymentMethod) {
-            'sslcommerz' => route('sslcommerz.checkout', ['type' => 'prebooking', 'id' => $preBooking->id]),
-            'bkash' => route('bkash.checkout', ['type' => 'prebooking', 'id' => $preBooking->id]),
-            default => null,
-        };
+        $payload['payment_url'] = $paymentMethod === 'bkash'
+            ? route('bkash.checkout', ['type' => 'prebooking', 'id' => $preBooking->id])
+            : null;
 
         return $this->success($payload, 'Priority pre-booking submitted! We will notify you as soon as the next batch opens.', 201);
     }

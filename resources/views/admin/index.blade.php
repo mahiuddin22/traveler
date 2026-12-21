@@ -1112,28 +1112,7 @@
                     </div>
 
                     {{-- SUB-TAB 5: PAYMENT & GOOGLE INTEGRATIONS (.ENV) --}}
-                    <div id="settings-panel-integrations" class="settings-subtab-panel hidden grid gap-5 lg:grid-cols-3">
-                        <div class="rounded-2xl border border-sky-200 bg-sky-50/40 p-4 space-y-3">
-                            <div class="flex items-center justify-between">
-                                <div>
-                                    <h4 class="text-xs font-bold uppercase tracking-wider text-sky-900">💳 SSLCommerz Gateway (.env)</h4>
-                                    <p class="text-[11px] text-sky-700">Changes here update your <code class="font-mono">.env</code> file directly.</p>
-                                </div>
-                                <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-sky-200 bg-white px-3 py-1.5 font-semibold text-sky-900">
-                                    <input id="set-ssl-sandbox" type="checkbox" class="h-4 w-4 accent-sky-600">
-                                    <span>Sandbox (Test Mode)</span>
-                                </label>
-                            </div>
-                            <div>
-                                <label class="font-medium text-slate-700">SSLCOMMERZ_STORE_ID</label>
-                                <input id="set-ssl-store-id" type="text" placeholder="Your SSLCommerz Store ID" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 font-mono">
-                            </div>
-                            <div>
-                                <label class="font-medium text-slate-700">SSLCOMMERZ_STORE_PASSWORD</label>
-                                <input id="set-ssl-store-password" type="password" autocomplete="new-password" placeholder="Your SSLCommerz Store Password" class="mt-1 w-full rounded-xl border border-stone-200 bg-white px-3 py-2 font-mono">
-                            </div>
-                        </div>
-
+                    <div id="settings-panel-integrations" class="settings-subtab-panel hidden grid gap-5 lg:grid-cols-2">
                         <div class="rounded-2xl border border-pink-200 bg-pink-50/40 p-4 space-y-3">
                             <div class="flex items-center justify-between">
                                 <div>
@@ -2011,9 +1990,6 @@
             document.getElementById('sec-show-newsletter').checked = (s.sec_show_newsletter ?? '1') === '1';
             document.getElementById('sec-show-faq').checked = (s.sec_show_faq ?? '1') === '1';
             document.getElementById('sec-show-contact').checked = (s.sec_show_contact ?? '1') === '1';
-            document.getElementById('set-ssl-sandbox').checked = (s.sslcommerz_sandbox ?? '1') === '1';
-            document.getElementById('set-ssl-store-id').value = s.sslcommerz_store_id || '';
-            document.getElementById('set-ssl-store-password').value = s.sslcommerz_store_password || '';
             document.getElementById('set-bkash-sandbox').checked = (s.bkash_sandbox ?? '1') === '1';
             document.getElementById('set-bkash-username').value = s.bkash_username || '';
             document.getElementById('set-bkash-password').value = s.bkash_password || '';
@@ -3059,9 +3035,6 @@
                 admin_text_color: adminText,
                 admin_font_family: adminFont,
                 admin_font_size: adminFontSize,
-                sslcommerz_sandbox: document.getElementById('set-ssl-sandbox').checked ? '1' : '0',
-                sslcommerz_store_id: document.getElementById('set-ssl-store-id').value.trim(),
-                sslcommerz_store_password: document.getElementById('set-ssl-store-password').value.trim(),
                 bkash_sandbox: document.getElementById('set-bkash-sandbox').checked ? '1' : '0',
                 bkash_username: document.getElementById('set-bkash-username').value.trim(),
                 bkash_password: document.getElementById('set-bkash-password').value.trim(),

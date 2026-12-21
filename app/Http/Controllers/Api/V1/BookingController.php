@@ -47,7 +47,7 @@ class BookingController extends Controller
             'travel_date' => ['required', 'date', 'after_or_equal:today'],
             'travelers_count' => ['required', 'integer', 'min:1', 'max:50'],
             'promo_code' => ['nullable', 'string', 'max:50'],
-            'payment_method' => ['nullable', 'in:sslcommerz,bkash,cash'],
+            'payment_method' => ['nullable', 'in:bkash,cash'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'agreed_terms' => ['accepted'],
         ]);
@@ -116,7 +116,7 @@ class BookingController extends Controller
                 'discount_amount' => $discountAmount,
                 'final_total' => $finalTotal,
                 'payment_method' => $paymentMethod,
-                'payment_status' => in_array($paymentMethod, ['sslcommerz', 'bkash'], true) ? 'pending_gateway' : 'unpaid',
+                'payment_status' => $paymentMethod === 'bkash' ? 'pending_gateway' : 'unpaid',
                 'status' => 'pending',
                 'notes' => $validated['notes'] ?? null,
             ]);
@@ -133,11 +133,9 @@ class BookingController extends Controller
         $booking->load(['package.destination', 'user:id,name,username,email']);
 
         $payload = $booking->toArray();
-        $payload['payment_url'] = match ($paymentMethod) {
-            'sslcommerz' => route('sslcommerz.checkout', ['type' => 'booking', 'id' => $booking->id]),
-            'bkash' => route('bkash.checkout', ['type' => 'booking', 'id' => $booking->id]),
-            default => null,
-        };
+        $payload['payment_url'] = $paymentMethod === 'bkash'
+            ? route('bkash.checkout', ['type' => 'booking', 'id' => $booking->id])
+            : null;
 
         return $this->success($payload, 'Booking created successfully.', 201);
     }

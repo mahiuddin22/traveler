@@ -3,7 +3,6 @@
 use App\Http\Controllers\Api\AuthController as ApiAuthController;
 use App\Http\Controllers\Web\BkashController;
 use App\Http\Controllers\Web\HomeController;
-use App\Http\Controllers\Web\SslCommerzController;
 use App\Models\Destination;
 use App\Models\MediaItem;
 use App\Models\Package;
@@ -18,12 +17,6 @@ Route::get('/auth/google/redirect', [ApiAuthController::class, 'redirectToGoogle
 Route::get('/auth/google/callback', [ApiAuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
 Route::get('/email/verify/{id}/{hash}', [ApiAuthController::class, 'verifyEmail'])->middleware('signed')->name('verification.verify');
 
-Route::prefix('payment/sslcommerz')->name('sslcommerz.')->group(function () {
-    Route::get('/checkout', [SslCommerzController::class, 'checkout'])->name('checkout');
-    Route::match(['get', 'post'], '/success', [SslCommerzController::class, 'success'])->name('success');
-    Route::match(['get', 'post'], '/fail', [SslCommerzController::class, 'fail'])->name('fail');
-    Route::match(['get', 'post'], '/cancel', [SslCommerzController::class, 'cancel'])->name('cancel');
-});
 Route::prefix('payment/bkash')->name('bkash.')->group(function () {
     Route::get('/checkout', [BkashController::class, 'checkout'])->name('checkout');
     Route::get('/callback', [BkashController::class, 'callback'])->name('callback');

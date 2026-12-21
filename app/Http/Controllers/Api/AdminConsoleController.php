@@ -651,9 +651,6 @@ class AdminConsoleController extends Controller
     public function settings(): JsonResponse
     {
         return $this->success(array_merge(SiteSetting::getMap(), [
-            'sslcommerz_sandbox' => filter_var(env('SSLCOMMERZ_SANDBOX', true), FILTER_VALIDATE_BOOLEAN) ? '1' : '0',
-            'sslcommerz_store_id' => (string) env('SSLCOMMERZ_STORE_ID', ''),
-            'sslcommerz_store_password' => (string) env('SSLCOMMERZ_STORE_PASSWORD', ''),
             'bkash_sandbox' => filter_var(env('BKASH_SANDBOX', true), FILTER_VALIDATE_BOOLEAN) ? '1' : '0',
             'bkash_username' => (string) env('BKASH_USERNAME', ''),
             'bkash_password' => (string) env('BKASH_PASSWORD', ''),
@@ -675,15 +672,6 @@ class AdminConsoleController extends Controller
         }
 
         $envUpdates = [];
-        if ($request->has('sslcommerz_sandbox')) {
-            $envUpdates['SSLCOMMERZ_SANDBOX'] = filter_var($request->input('sslcommerz_sandbox'), FILTER_VALIDATE_BOOLEAN) ? 'true' : 'false';
-        }
-        if ($request->has('sslcommerz_store_id')) {
-            $envUpdates['SSLCOMMERZ_STORE_ID'] = (string) $request->input('sslcommerz_store_id', '');
-        }
-        if ($request->has('sslcommerz_store_password')) {
-            $envUpdates['SSLCOMMERZ_STORE_PASSWORD'] = (string) $request->input('sslcommerz_store_password', '');
-        }
         if ($request->has('bkash_sandbox')) {
             $envUpdates['BKASH_SANDBOX'] = filter_var($request->input('bkash_sandbox'), FILTER_VALIDATE_BOOLEAN) ? 'true' : 'false';
         }
@@ -716,9 +704,6 @@ class AdminConsoleController extends Controller
         ActivityLog::record('admin.settings_updated', 'Updated site, payment, or integration settings.', $request->user());
 
         return $this->success(array_merge(SiteSetting::getMap(), [
-            'sslcommerz_sandbox' => ($envUpdates['SSLCOMMERZ_SANDBOX'] ?? (filter_var(env('SSLCOMMERZ_SANDBOX', true), FILTER_VALIDATE_BOOLEAN) ? 'true' : 'false')) === 'true' ? '1' : '0',
-            'sslcommerz_store_id' => $envUpdates['SSLCOMMERZ_STORE_ID'] ?? (string) env('SSLCOMMERZ_STORE_ID', ''),
-            'sslcommerz_store_password' => $envUpdates['SSLCOMMERZ_STORE_PASSWORD'] ?? (string) env('SSLCOMMERZ_STORE_PASSWORD', ''),
             'bkash_sandbox' => ($envUpdates['BKASH_SANDBOX'] ?? (filter_var(env('BKASH_SANDBOX', true), FILTER_VALIDATE_BOOLEAN) ? 'true' : 'false')) === 'true' ? '1' : '0',
             'bkash_username' => $envUpdates['BKASH_USERNAME'] ?? (string) env('BKASH_USERNAME', ''),
             'bkash_password' => $envUpdates['BKASH_PASSWORD'] ?? (string) env('BKASH_PASSWORD', ''),
